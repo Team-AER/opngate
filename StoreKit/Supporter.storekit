@@ -8,13 +8,13 @@
       "internalID": "3159D292-325B-4EE2-B92B-8FD2C9DA1F4C",
       "localizations": [
         {
-          "description": "A one-time contribution to development and a Supporter badge.",
-          "displayName": "Small contribution",
+          "description": "Supporter badge and all color themes.",
+          "displayName": "Supporter · Small",
           "locale": "en_US"
         }
       ],
       "productID": "app.aer.opngate.support.1",
-      "referenceName": "opngate Small Contribution",
+      "referenceName": "opngate Supporter - Small",
       "type": "NonConsumable"
     },
     {
@@ -23,13 +23,13 @@
       "internalID": "62706B89-E1F9-4340-BAF8-38D672BF422A",
       "localizations": [
         {
-          "description": "A one-time contribution to development and a Supporter badge.",
-          "displayName": "Medium contribution",
+          "description": "Supporter badge and all color themes.",
+          "displayName": "Supporter · Medium",
           "locale": "en_US"
         }
       ],
       "productID": "app.aer.opngate.support.5",
-      "referenceName": "opngate Medium Contribution",
+      "referenceName": "opngate Supporter - Medium",
       "type": "NonConsumable"
     },
     {
@@ -38,13 +38,13 @@
       "internalID": "DA7675C5-29BB-45E5-B8DD-38D0C5191EEE",
       "localizations": [
         {
-          "description": "A one-time contribution to development and a Supporter badge.",
-          "displayName": "Large contribution",
+          "description": "Supporter badge and all color themes.",
+          "displayName": "Supporter · Large",
           "locale": "en_US"
         }
       ],
       "productID": "app.aer.opngate.support.10",
-      "referenceName": "opngate Large Contribution",
+      "referenceName": "opngate Supporter - Large",
       "type": "NonConsumable"
     }
   ],

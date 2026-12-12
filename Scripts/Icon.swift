@@ -18,44 +18,53 @@ let definition = """
     }
     """
 try definition.write(to: icons.appending(path: "Contents.json"), atomically: true, encoding: .utf8)
-// Keep the mark legible at small sizes with three distinct luminance levels.
-for variant in ["Icon", "Dark", "Tinted"] {
-    let tinted = variant == "Tinted"
-    let night = variant == "Dark"
-    let ctx = CGContext(
-        data: nil, width: 1024, height: 1024, bitsPerComponent: 8, bytesPerRow: 0,
-        space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+// Circuit G. The open loop and terminal share a single continuous gradient.
+func color(_ hex: Int) -> NSColor {
+    NSColor(
+        srgbRed: CGFloat(hex >> 16) / 255, green: CGFloat((hex >> 8) & 255) / 255, blue: CGFloat(hex & 255) / 255,
+        alpha: 1)
+}
+func canvas(_ w: Int, _ h: Int) -> CGContext {
+    CGContext(
+        data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0,
+        space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+}
+func icon(night: Bool = false, tint: Bool = false) -> CGContext {
+    let ctx = canvas(1024, 1024)
     NSGraphicsContext.current = NSGraphicsContext(cgContext: ctx, flipped: false)
-    func color(_ r: Int, _ g: Int, _ b: Int) -> NSColor {
-        NSColor(srgbRed: CGFloat(r) / 255, green: CGFloat(g) / 255, blue: CGFloat(b) / 255, alpha: 1)
+    let rect = CGRect(x: 0, y: 0, width: 1024, height: 1024)
+    let c0 = tint ? 0x070707 : (night ? 0x03070C : 0x08131F)
+    let c1 = tint ? 0x242424 : (night ? 0x192735 : 0x253F59)
+    NSGradient(starting: color(c0), ending: color(c1))!.draw(in: rect, angle: 78)
+    let fg = color(tint ? 0xE0E0E0 : 0xFF792B)
+    let fg2 = color(tint ? 0xE0E0E0 : 0xFFAA49)
+    func paint(_ p: NSBezierPath) {
+        ctx.saveGState()
+        p.addClip()
+        NSGradient(starting: fg, ending: fg2)!.draw(in: rect, angle: 78)
+        ctx.restoreGState()
     }
-    let lower = tinted ? color(0, 0, 0) : night ? color(3, 8, 14) : color(8, 17, 29)
-    let upper = tinted ? color(27, 27, 27) : night ? color(19, 33, 47) : color(33, 57, 74)
-    NSGradient(starting: lower, ending: upper)!.draw(
-        in: NSRect(x: 0, y: 0, width: 1024, height: 1024), angle: 75)
-    func stroke(_ points: [CGPoint], _ shade: NSColor) {
-        let line = NSBezierPath()
-        line.lineWidth = 104
-        line.lineJoinStyle = .round
-        line.lineCapStyle = .round
-        line.move(to: points[0])
-        for p in points.dropFirst() { line.line(to: p) }
-        shade.setStroke()
-        line.stroke()
+    func stroke(_ p: NSBezierPath, _ width: CGFloat = 108) {
+        ctx.saveGState()
+        ctx.addPath(p.cgPath)
+        ctx.setLineWidth(width)
+        ctx.setLineCap(.round)
+        ctx.setLineJoin(.round)
+        ctx.replacePathWithStrokedPath()
+        ctx.clip()
+        NSGradient(starting: fg, ending: fg2)!.draw(in: rect, angle: 78)
+        ctx.restoreGState()
     }
-    stroke(
-        [
-            .init(x: 800, y: 596), .init(x: 800, y: 690), .init(x: 512, y: 850), .init(x: 222, y: 690),
-            .init(x: 222, y: 355),
-        ], tinted ? color(172, 172, 172) : night ? color(255, 154, 96) : color(255, 135, 70))
-    stroke(
-        [
-            .init(x: 224, y: 355), .init(x: 512, y: 188), .init(x: 800, y: 350), .init(x: 800, y: 435),
-            .init(x: 516, y: 435),
-        ], tinted ? color(239, 239, 239) : night ? color(104, 225, 190) : color(96, 224, 197))
-    stroke(
-        [.init(x: 415, y: 528), .init(x: 415, y: 592), .init(x: 506, y: 642)], tinted ? .white : color(242, 249, 255))
+    let p = NSBezierPath()
+    p.appendArc(withCenter: .init(x: 512, y: 512), radius: 302, startAngle: 40, endAngle: 360, clockwise: false)
+    p.line(to: .init(x: 530, y: 512))
+    stroke(p, 115)
+    paint(NSBezierPath(ovalIn: .init(x: 431, y: 431, width: 162, height: 162)))
     NSGraphicsContext.current = nil
+    return ctx
+}
+for variant in ["Icon", "Dark", "Tinted"] {
+    let ctx = icon(night: variant == "Dark", tint: variant == "Tinted")
     let img = NSBitmapImageRep(cgImage: ctx.makeImage()!)
     try img.representation(using: .png, properties: [:])!.write(to: icons.appending(path: variant + ".png"))
     if variant == "Icon" {

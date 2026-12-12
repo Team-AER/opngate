@@ -154,7 +154,7 @@ struct HomeView: View {
             }
             .frame(maxWidth: 1024).padding(.horizontal, 18).padding(.bottom, 20)
         }
-        .background(Color.bwCanvas).navigationTitle("Dashboard")
+        .background(ThemeFill.canvas).navigationTitle("Dashboard")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button(model.paused ? "Resume" : "Pause", systemImage: model.paused ? "play.fill" : "pause.fill") {
@@ -304,7 +304,7 @@ struct HomeView: View {
             }
         }.padding(13)
             .frame(maxWidth: .infinity, maxHeight: stacked ? nil : .infinity, alignment: .topLeading)
-            .background(Color.bwSurface, in: .rect(cornerRadius: 18))
+            .background(ThemeFill.surface, in: .rect(cornerRadius: 18))
     }
     private var gatewayBlock: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -360,7 +360,7 @@ struct HomeView: View {
     private func quick(_ name: String, _ symbol: String, _ path: String) -> some View {
         NavigationLink(value: path) {
             HStack {
-                Image(systemName: symbol).foregroundStyle(Color.bwAccent).frame(width: 22)
+                Image(systemName: symbol).foregroundStyle(.tint).frame(width: 22)
                 Text(name)
                 Spacer()
                 Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
@@ -374,6 +374,6 @@ struct HomeView: View {
 extension View {
     func surface() -> some View {
         padding(16).frame(maxWidth: .infinity, alignment: .leading).background(
-            Color.bwSurface, in: .rect(cornerRadius: 22))
+            ThemeFill.surface, in: .rect(cornerRadius: 22))
     }
 }

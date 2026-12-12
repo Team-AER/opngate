@@ -11,7 +11,7 @@ opngate is an independent OPNsense client for iPhone and iPad running iOS or iPa
 
 ## Demo and Supporter badge
 
-Choose **Explore demo → Enter demo** at sign-in to explore fictional data in read-only mode. The optional Supporter badge is a one-time App Store purchase and is separate from firewall access. If it is missing, check that you’re using the Apple Account that made the purchase. Use the app’s restore option when available. For billing or refunds, contact [Apple Support](https://support.apple.com/billing).
+Choose **Explore demo → Enter demo** at sign-in to explore fictional data in read-only mode. Open **API profiles → Color theme** to choose Copper, Cobalt, Violet or Graphite. Copper and the System, Light and Dark appearance settings are free. A single purchase at any tier unlocks all extra themes and the Supporter badge. All firewall features stay free. If it is missing, check that you’re using the Apple Account that made the purchase. Select **Support opngate → Restore Purchases**. For billing or refunds, contact [Apple Support](https://support.apple.com/billing).
 
 ## Report a problem
 

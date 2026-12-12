@@ -59,6 +59,7 @@ struct ProfilesView: View {
                     }
                 }
                 Section("Display") { AppearancePicker() }
+                ColorThemePicker()
                 SupporterSection()
             }
             .navigationTitle("Profiles")

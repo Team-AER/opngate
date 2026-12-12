@@ -13,6 +13,6 @@ Use **Change history → Clear** to remove the current profile’s receipts. In 
 
 ## Demo and optional purchase
 
-The onboarding demo is read-only, uses fictional data and does not connect to a firewall or require a login. The optional, one-time Supporter badge is a non-consumable App Store purchase. Apple handles payment and opngate uses StoreKit 2 to verify the badge entitlement. The badge does not unlock firewall features. [Apple Privacy Policy](https://www.apple.com/legal/privacy/)
+The onboarding demo is read-only, uses fictional data and does not connect to a firewall or require a login. Each optional, non-consumable App Store purchase unlocks the Supporter badge and custom themes. Apple handles payment and opngate uses StoreKit 2 to verify the badge entitlement. The badge does not unlock firewall features. [Apple Privacy Policy](https://www.apple.com/legal/privacy/)
 
 For questions about this policy, see [Support](SUPPORT.md). To report a suspected disclosure privately, follow the [security policy](SECURITY.md).

@@ -1,4 +1,5 @@
 import StoreKit
+import SwiftUI
 import XCTest
 
 @testable import opngate
@@ -38,5 +39,38 @@ final class SupporterTests: XCTestCase {
         state.applyVerified(productID: SupporterTier.large.id, type: .nonConsumable, transactionID: 3, revoked: true)
         XCTAssertFalse(state.hasBadge)
         XCTAssertTrue(state.purchases.isEmpty)
+    }
+}
+
+extension SupporterTests {
+    func testAnyVerifiedContributionUnlocksEveryColorTheme() {
+        for tier in SupporterTier.allCases {
+            var support = SupporterEntitlements()
+            XCTAssertEqual(ColorTheme.allCases.filter { $0.isAvailable(for: support) }, [.copper])
+            support.applyVerified(productID: tier.id, type: .nonConsumable, transactionID: 1, revoked: false)
+            XCTAssertEqual(ColorTheme.allCases.filter { $0.isAvailable(for: support) }, ColorTheme.allCases)
+            XCTAssertEqual(ColorTheme.violet.active(for: support), .violet)
+        }
+    }
+
+    func testRefundFallsBackUntilEntitlementIsRestored() {
+        let preference = ColorTheme.cobalt
+        var support = SupporterEntitlements()
+        XCTAssertEqual(preference.active(for: support), .copper)
+        support.applyVerified(productID: SupporterTier.small.id, type: .nonConsumable, transactionID: 1, revoked: false)
+        support.applyVerified(productID: SupporterTier.large.id, type: .nonConsumable, transactionID: 2, revoked: false)
+        support.applyVerified(productID: SupporterTier.small.id, type: .nonConsumable, transactionID: 1, revoked: true)
+        XCTAssertEqual(preference.active(for: support), .cobalt)
+        support.applyVerified(productID: SupporterTier.large.id, type: .nonConsumable, transactionID: 2, revoked: true)
+        XCTAssertEqual(preference.active(for: support), .copper)
+        support.applyVerified(productID: SupporterTier.medium.id, type: .nonConsumable, transactionID: 3, revoked: false)
+        XCTAssertEqual(preference.active(for: support), .cobalt)
+    }
+
+    func testSystemLightAndDarkRemainAvailableAlongsideCopper() {
+        XCTAssertNil(Appearance.system.scheme)
+        XCTAssertEqual(Appearance.light.scheme, .light)
+        XCTAssertEqual(Appearance.dark.scheme, .dark)
+        XCTAssertEqual(ColorTheme.copper.active(for: SupporterEntitlements()), .copper)
     }
 }

@@ -101,7 +101,7 @@ struct SignInView: View {
                                     useCustomPin = false
                                 }
                                 .font(.body.monospaced()).padding(12).background(
-                                    Color.bwCanvas, in: .rect(cornerRadius: 12)
+                                    ThemeFill.canvas, in: .rect(cornerRadius: 12)
                                 )
                                 .overlay {
                                     RoundedRectangle(cornerRadius: 12).stroke(
@@ -218,7 +218,7 @@ struct SignInView: View {
                     }
                 }.padding(22).frame(maxWidth: 530).frame(maxWidth: .infinity)
             }.frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Color.bwCanvas.ignoresSafeArea()).navigationBarTitleDisplayMode(.inline)
+                .background(Rectangle().fill(ThemeFill.canvas).ignoresSafeArea()).navigationBarTitleDisplayMode(.inline)
                 .scrollDismissesKeyboard(.interactively)
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {

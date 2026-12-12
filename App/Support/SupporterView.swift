@@ -22,18 +22,20 @@ struct SupporterSection: View {
 }
 
 struct SupporterBadge: View {
+    @Environment(\.colorTheme) private var theme
+
     var body: some View {
         Label("Supporter", systemImage: "heart.fill")
             .font(.caption.weight(.semibold))
-            .foregroundStyle(Color.bwAccent)
+            .foregroundStyle(theme.accent)
             .padding(.horizontal, 9)
             .padding(.vertical, 5)
-            .background(Color.bwAccent.opacity(0.13), in: Capsule())
+            .background(theme.accent.opacity(0.13), in: Capsule())
             .accessibilityIdentifier("supporter-badge")
     }
 }
 
-private struct SupporterView: View {
+struct SupporterView: View {
     @Environment(\.purchase) private var confirmPurchase
     let store: SupporterStore
 
@@ -44,7 +46,7 @@ private struct SupporterView: View {
                     if store.entitlements.hasBadge { SupporterBadge() }
                     Text(store.entitlements.hasBadge ? "Thank you for supporting opngate" : "Help maintain opngate")
                         .font(.title3.weight(.semibold))
-                    Text("A one-time contribution supports development and adds a Supporter badge. Every feature is free.")
+                    Text("A one-time contribution adds a Supporter badge and unlocks Cobalt, Violet, and Graphite themes. All firewall features stay free.")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }

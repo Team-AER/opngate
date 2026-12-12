@@ -2,7 +2,7 @@
 
 An independent native OPNsense administration client for iPhone and iPad. SwiftUI, Charts, Network.framework and Keychain. The project domain is `opngate.aer.app` and the bundle identifier is `app.aer.opngate`. The client connects directly to the selected appliance. It needs no hosted relay, analytics account or third-party runtime.
 
-**1.0 · Firewall administration.** Reviewed changes reach your firewall. Test on an isolated appliance first, keep an independent recovery path and use the least privilege needed. Production changes, firmware installation and recovery still need operator validation. The onboarding demo offers a read-only walkthrough using fictional data and does not contact an appliance. The optional App Store Supporter badge does not unlock firewall features.
+**1.0 · Firewall administration.** Reviewed changes reach your firewall. Test on an isolated appliance first, keep an independent recovery path and use the least privilege needed. Production changes, firmware installation and recovery still need operator validation. The onboarding demo offers a read-only walkthrough using fictional data and does not contact an appliance. All firewall features are free. Any one-time supporter purchase unlocks the badge and all three extra color themes.
 
 ## Sign in
 

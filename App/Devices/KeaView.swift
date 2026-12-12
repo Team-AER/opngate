@@ -83,7 +83,7 @@ struct KeaView: View {
             .padding(.horizontal, 18).padding(.top, 5).padding(.bottom, 32)
             .frame(maxWidth: 840).frame(maxWidth: .infinity)
         }
-        .background(Color.bwCanvas)
+        .background(ThemeFill.canvas)
         .navigationTitle("Kea DHCP")
         .refreshable { await load() }
         .toolbar {
@@ -133,7 +133,7 @@ struct KeaView: View {
                 link("Kea log", "text.alignleft")
             }
         }
-        .background(Color.bwSurface, in: RoundedRectangle(cornerRadius: 16))
+        .background(ThemeFill.surface, in: RoundedRectangle(cornerRadius: 16))
         .buttonStyle(.plain)
     }
 
@@ -144,7 +144,7 @@ struct KeaView: View {
                 .monospacedDigit()
         }
         .frame(maxWidth: .infinity, alignment: .leading).padding(12)
-        .background(Color.bwSurface, in: RoundedRectangle(cornerRadius: 14))
+        .background(ThemeFill.surface, in: RoundedRectangle(cornerRadius: 14))
         .accessibilityElement(children: .combine)
     }
 
@@ -165,7 +165,7 @@ struct KeaView: View {
 
     private func link(_ name: String, _ symbol: String, _ count: Int? = nil) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: symbol).foregroundStyle(Color.bwAccent).frame(width: 22)
+            Image(systemName: symbol).foregroundStyle(.tint).frame(width: 22)
             Text(name).font(.subheadline.weight(.medium))
             Spacer()
             if let count { Text(count.formatted()).monospacedDigit().font(.caption).foregroundStyle(Color.bwMuted) }
@@ -266,6 +266,6 @@ private struct KeaPoolCard: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading).padding(13)
-        .background(Color.bwSurface, in: RoundedRectangle(cornerRadius: 14))
+        .background(ThemeFill.surface, in: RoundedRectangle(cornerRadius: 14))
     }
 }
