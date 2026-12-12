@@ -96,7 +96,7 @@ struct BrowseView: View {
                 }
                 Section("On this device") {
                     jump("Change history", "list.bullet.rectangle", "receipts")
-                    jump("About opngate", "info.circle", "about")
+                    jump("About OPNGate", "info.circle", "about")
                 }
             } else {
                 ForEach(results) { page in
@@ -335,10 +335,14 @@ struct PluginConfigurationView: View {
     }
 }
 struct AboutView: View {
+    private var version: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"
+    }
+
     var body: some View {
         ConsoleList {
-            Text("opngate · 0.1.0\nIndependent open-source client for OPNsense. MIT license.")
-            LabeledContent("Project domain", value: "opngate.aer.app").textSelection(.enabled)
+            Text("OPNGate · \(version)\nIndependent open-source client for OPNsense. MIT license.")
+            Link("OPNGate website", destination: URL(string: "https://aer.app/opngate/")!)
             ForEach(["OPNsense-LICENSE", "Plugins-LICENSE"], id: \.self) { name in
                 if let url = Bundle.main.url(forResource: name, withExtension: "txt"),
                     let text = try? String(contentsOf: url, encoding: .utf8)

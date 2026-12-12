@@ -10,7 +10,7 @@ extension Color {
     static let bwSurface = adaptive(0xFFFFFF, 0x192531)
     static let bwOutbound = adaptive(0x1462B3, 0x79BAFF)
 
-    private static func adaptive(_ daylight: Int, _ night: Int) -> Color {
+    static func adaptive(_ daylight: Int, _ night: Int) -> Color {
         Color(
             uiColor: UIColor { t in
                 let n = t.userInterfaceStyle == .dark ? night : daylight
@@ -24,15 +24,30 @@ extension Color {
 @main
 struct OpnGateApp: App {
     @AppStorage("appearance") private var appearance: Appearance = .system
+    @AppStorage("colorTheme") private var selectedTheme: ColorTheme = .copper
     @State private var session = Workspace()
+    @State private var support: SupporterStore? = {
+        #if DEBUG
+        // Hosted unit tests must configure SKTestSession before the first StoreKit request.
+        // Initializing the transaction listener earlier binds a fresh process to the sandbox.
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil { return nil }
+        #endif
+        return .shared
+    }()
     @Environment(\.scenePhase) private var phase
+    private var theme: ColorTheme {
+        selectedTheme.active(for: support?.entitlements ?? SupporterEntitlements())
+    }
+
     var body: some Scene {
         WindowGroup {
             Group {
                 if session.locked { UnlockView() } else if session.isConnected { RootView() } else { SignInView() }
             }.id(session.generation).environment(session)
-                .tint(.bwAccent)
-                .preferredColorScheme(appearance.scheme)
+                .environment(\.colorTheme, theme)
+                .tint(theme.accent)
+                .preferredColorScheme(theme.scheme(for: appearance))
+                .task { await support?.refreshEntitlements() }
                 .alert(
                     "Sign-in notice",
                     isPresented: Binding(get: { session.notice != nil }, set: { if !$0 { session.notice = nil } })
@@ -44,13 +59,14 @@ struct OpnGateApp: App {
                 .overlay {
                     if phase != .active {
                         ZStack {
-                            Color.bwCanvas.ignoresSafeArea()
-                            Label("opngate", systemImage: "lock.fill").font(.headline)
+                            theme.canvas.ignoresSafeArea()
+                            Label("OPNGate", systemImage: "lock.fill").font(.headline)
                         }.accessibilityHidden(true)
                     }
                 }
                 .onChange(of: phase) { _, next in
                     if next == .background { session.lock() }
+                    if next == .active { Task { await support?.refreshEntitlements() } }
                 }
         }
     }
@@ -77,6 +93,8 @@ enum Area: String, CaseIterable, Identifiable {
 private struct RootView: View {
     @Environment(Workspace.self) private var workspace
     @Environment(\.horizontalSizeClass) private var size
+    @Environment(\.dynamicTypeSize) private var type
+    @Environment(\.colorTheme) private var theme
     @State private var area: Area = .home
     @State private var profiles = false
     @State private var paths: [Area: NavigationPath] = [:]
@@ -96,8 +114,8 @@ private struct RootView: View {
                                     paths[item] = NavigationPath()
                                 } label: {
                                     Label(item.rawValue, systemImage: item.symbol)
-                                        .foregroundStyle(area == item ? Color.bwAccent : Color.primary)
-                                }.listRowBackground(area == item ? Color.bwAccent.opacity(0.12) : Color.bwSurface)
+                                        .foregroundStyle(area == item ? theme.accent : Color.primary)
+                                }.listRowBackground(area == item ? theme.accent.opacity(0.12) : theme.surface)
                             }
                         }
                         Section("Administration") {
@@ -110,7 +128,7 @@ private struct RootView: View {
                                 }
                             }
                         }
-                    }.navigationTitle("opngate").scrollContentBackground(.hidden).background(Color.bwCanvas)
+                    }.navigationTitle("OPNGate").consoleList()
                 } detail: {
                     stack(area).id(area)
                 }
@@ -122,15 +140,29 @@ private struct RootView: View {
                 }
             }
         }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if workspace.isReview {
+                HStack {
+                    Label("Offline demo", systemImage: "play.circle")
+                    Spacer()
+                    Button("Exit demo") { workspace.disconnect() }
+                        .frame(minHeight: 44).accessibilityIdentifier("exit-demo")
+                }
+                .font(.subheadline.weight(.semibold)).padding(.horizontal)
+                .background(theme.surface)
+            }
+        }
         .sheet(isPresented: $profiles) { ProfilesView() }
     }
 
     private var profileLabel: some View {
         HStack(spacing: 6) {
             Image(systemName: "server.rack")
-            Text(workspace.profile.name).lineLimit(1).truncationMode(.middle).font(.subheadline.weight(.semibold))
-                .frame(maxWidth: size == .regular ? 230 : 136, alignment: .leading).fixedSize(
-                    horizontal: true, vertical: false)
+            if !type.isAccessibilitySize {
+                Text(workspace.profile.name).lineLimit(1).truncationMode(.middle)
+                    .font(.subheadline.weight(.semibold))
+                    .frame(maxWidth: size == .regular ? 230 : 132, alignment: .leading)
+            }
             Text(workspace.canWrite ? "MANAGE" : "READ ONLY").fixedSize()
                 .font(.caption2.bold().monospaced()).foregroundStyle(Color.bwAccent)
             Image(systemName: "chevron.down").font(.caption2)
@@ -157,7 +189,7 @@ private struct RootView: View {
                     }
                     .tint(.primary)
                     .accessibilityIdentifier("profiles")
-                    .accessibilityLabel("Profiles, \(workspace.profile.name), \(workspace.profile.environment)")
+                    .accessibilityLabel("Profiles, \(workspace.profile.name), \(workspace.profile.environment), \(workspace.canWrite ? "Manage" : "Read only")")
                 }
             }
             .navigationDestination(for: String.self) { route in AdminDestination(route: route) }

@@ -19,6 +19,11 @@ final class Dashboard {
     var interfaces = [String: String]()
     var selection = "wan"
     var series = TrafficSeries()
+    static func uptimeText(_ value: String) -> String {
+        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.lowercased().hasPrefix("up ") ? String(trimmed.dropFirst(3)) : trimmed
+    }
+
     var timeWindow: ClosedRange<Double> {
         let latest = series.samples.last?.id ?? 0
         return (latest - 60)...latest
@@ -36,6 +41,9 @@ final class Dashboard {
             guard stamp == w.generation, chosen == selection else { return }
             interfaces = data["interfaces"].fields.mapValues { $0["name"].text }
             if !interfaces.keys.contains(chosen), let first = interfaces.keys.sorted().first { selection = first }
+            if w.isReview && series.samples.isEmpty {
+                for packet in data["review_history"].list { series.ingest(packet, interface: selection) }
+            }
             series.ingest(data, interface: selection)
             trafficAt = .now
             trafficIssue = interfaces.isEmpty ? "No traffic counters available." : nil
@@ -63,7 +71,7 @@ final class Dashboard {
                         device = v["name"].text
                         version = v["versions"].list.first?.text ?? ""
                     case "system_time":
-                        uptime = v["uptime"].text
+                        uptime = Self.uptimeText(v["uptime"].text)
                         load = v["loadavg"].text
                     case "system_resources":
                         let m = v["memory"]
@@ -107,7 +115,7 @@ struct HomeView: View {
                         HStack {
                             version.fixedSize()
                             Spacer()
-                            uptime
+                            uptime.fixedSize()
                         }
                         VStack(alignment: .leading) {
                             version
@@ -117,12 +125,12 @@ struct HomeView: View {
                 }
                 if let issue = model.issue { Label(issue, systemImage: "exclamationmark.triangle").font(.footnote) }
                 traffic
-                let metrics = stacked ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+                let metrics = stacked ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
                 metrics {
                     metric("Memory", model.memory, "%", icon: "memorychip")
                     metric("Disk", model.disk, "%", icon: "internaldrive")
                     metric("Peak temp", model.temperature, "°C", icon: "thermometer.medium")
-                }
+                }.fixedSize(horizontal: false, vertical: true)
                 if size == .regular && !stacked {
                     HStack(alignment: .top, spacing: 16) {
                         gatewayBlock
@@ -146,7 +154,7 @@ struct HomeView: View {
             }
             .frame(maxWidth: 1024).padding(.horizontal, 18).padding(.bottom, 20)
         }
-        .background(Color.bwCanvas).navigationTitle("Dashboard")
+        .background(ThemeFill.canvas).navigationTitle("Dashboard")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button(model.paused ? "Resume" : "Pause", systemImage: model.paused ? "play.fill" : "pause.fill") {
@@ -290,17 +298,13 @@ struct HomeView: View {
             Text(amount.map { $0.formatted(.number.precision(.fractionLength(0))) + unit } ?? "—")
                 .font(.system(.title2, design: .rounded, weight: .semibold)).monospacedDigit().minimumScaleFactor(0.5)
                 .lineLimit(1)
-            if !stacked {
-                if unit == "%" {
-                    ProgressView(value: min(1, max(0, (amount ?? 0) / 100))).tint(Color.bwPositive).accessibilityHidden(
-                        true)
-                } else {
-                    // Temperature has no appliance-reported upper bound.
-                    Color.clear.frame(height: 4).accessibilityHidden(true)
-                }
+            if !stacked && unit == "%", let amount {
+                ProgressView(value: min(1, max(0, amount / 100)))
+                    .tint(Color.bwPositive).accessibilityHidden(true)
             }
-        }.padding(13).frame(maxWidth: .infinity, alignment: .leading).background(
-            Color.bwSurface, in: .rect(cornerRadius: 18))
+        }.padding(13)
+            .frame(maxWidth: .infinity, maxHeight: stacked ? nil : .infinity, alignment: .topLeading)
+            .background(ThemeFill.surface, in: .rect(cornerRadius: 18))
     }
     private var gatewayBlock: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -326,7 +330,7 @@ struct HomeView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         ViewThatFits(in: .horizontal) {
                             HStack {
-                                name.fixedSize().frame(minWidth:130,alignment:.leading)
+                                name.fixedSize()
                                 Spacer()
                                 numbers.fixedSize()
                             }
@@ -356,7 +360,7 @@ struct HomeView: View {
     private func quick(_ name: String, _ symbol: String, _ path: String) -> some View {
         NavigationLink(value: path) {
             HStack {
-                Image(systemName: symbol).foregroundStyle(Color.bwAccent).frame(width: 22)
+                Image(systemName: symbol).foregroundStyle(.tint).frame(width: 22)
                 Text(name)
                 Spacer()
                 Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
@@ -370,6 +374,6 @@ struct HomeView: View {
 extension View {
     func surface() -> some View {
         padding(16).frame(maxWidth: .infinity, alignment: .leading).background(
-            Color.bwSurface, in: .rect(cornerRadius: 22))
+            ThemeFill.surface, in: .rect(cornerRadius: 22))
     }
 }

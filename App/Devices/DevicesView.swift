@@ -90,7 +90,7 @@ struct DevicesView: View {
             }
         }
         .scrollContentBackground(.hidden)
-        .background(Color.bwCanvas)
+        .background(ThemeFill.canvas)
         .navigationTitle("Devices")
         .searchable(text: $query, prompt: "Hostname, address, MAC or interface")
         .toolbar {
@@ -262,7 +262,7 @@ struct DeviceDetailView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(8)
-                .listRowBackground(Color.bwSurface)
+                .listRowBackground(Rectangle().fill(ThemeFill.surface))
             }
             if let message { Section { Label(message, systemImage: "info.circle") } }
             Section("Client") {
@@ -338,7 +338,7 @@ struct DeviceDetailView: View {
             }
         }
         .scrollContentBackground(.hidden)
-        .background(Color.bwCanvas)
+        .background(ThemeFill.canvas)
         .navigationTitle(record.hostname.isEmpty ? "Device details" : record.hostname)
         .navigationBarTitleDisplayMode(.inline)
         .disabled(busy)

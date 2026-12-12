@@ -174,7 +174,7 @@ struct KeaCSVImport: View {
                 ProgressView("Checking for conflicts")
             }
         }
-        .scrollContentBackground(.hidden).background(Color.bwCanvas)
+        .scrollContentBackground(.hidden).background(ThemeFill.canvas)
         .navigationTitle("Review CSV import")
         .navigationBarTitleDisplayMode(.inline)
         .disabled(busy)

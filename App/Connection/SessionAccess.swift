@@ -10,11 +10,11 @@ struct UnlockView: View {
     var body: some View {
         VStack(spacing: 18) {
             Image(systemName: "lock.shield").font(.largeTitle).foregroundStyle(Color.bwAccent)
-            Text("opngate is locked").font(.title2.bold())
+            Text("OPNGate is locked").font(.title2.bold())
             if let problem { Text(problem).font(.callout).foregroundStyle(Color.bwMuted) }
             Button("Unlock") { unlock() }.buttonStyle(.borderedProminent).disabled(busy)
             Button("Sign Out") { workspace.signOut() }.disabled(busy)
-        }.padding().frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.bwCanvas)
+        }.padding().frame(maxWidth: .infinity, maxHeight: .infinity).background(ThemeFill.canvas)
             .onChange(of: phase, initial: true) { _, next in
                 if next == .background { attempted = false }
                 if next == .active && !attempted { unlock() }

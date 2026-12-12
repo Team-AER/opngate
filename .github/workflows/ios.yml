@@ -14,5 +14,15 @@ jobs:
         run: |
           Scripts/coverage.sh
           git diff --exit-code -- Docs/Inventory.md
+      # FB22237318: iOS 26.5 rejects SKTestSession configuration from xcodebuild.
+      # Keep the full purchase and refund test on a compatible simulator.
       - name: Run package, app and UI tests
-        run: Scripts/test.sh
+        env:
+          DEVELOPER_DIR: /Applications/Xcode_26.2.app/Contents/Developer
+        run: |
+          xcodebuild -version
+          SIMULATOR_ID=$(xcrun simctl create "OPNGate CI" \
+            com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro \
+            com.apple.CoreSimulator.SimRuntime.iOS-26-2)
+          xcrun simctl bootstatus "$SIMULATOR_ID" -b
+          SIMULATOR_ID="$SIMULATOR_ID" Scripts/test.sh

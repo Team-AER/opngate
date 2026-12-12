@@ -135,7 +135,7 @@ struct FirewallEventsView: View {
             }
         }
         .scrollContentBackground(.hidden)
-        .background(Color.bwCanvas)
+        .background(ThemeFill.canvas)
         .navigationTitle("Firewall events")
         .searchable(text: $query, prompt: "Address, rule, interface or protocol")
         .onChange(of: workspace.generation) { _, _ in
@@ -257,7 +257,7 @@ private struct FirewallEventInspector: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading).padding(6)
-                .listRowBackground(Color.bwSurface)
+                .listRowBackground(Rectangle().fill(ThemeFill.surface))
             }
             Section("Packet") {
                 property("Source", event.from)
@@ -283,7 +283,7 @@ private struct FirewallEventInspector: View {
             }
         }
         .scrollContentBackground(.hidden)
-        .background(Color.bwCanvas)
+        .background(ThemeFill.canvas)
         .navigationTitle("Event details")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: workspace.generation) { _, _ in dismiss() }

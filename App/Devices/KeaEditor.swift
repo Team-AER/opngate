@@ -93,7 +93,7 @@ struct KeaEditor: View {
             }
         }
         .scrollContentBackground(.hidden)
-        .background(Color.bwCanvas)
+        .background(ThemeFill.canvas)
         .navigationTitle(review && !finished ? "Review change" : input.collection.singular)
         .navigationBarTitleDisplayMode(.inline)
         .disabled(busy)

@@ -51,6 +51,7 @@ final class Workspace {
     private var transport: (any Transport)?
     private let file: URL
     private let authenticate: @MainActor (String) async throws -> Void
+    var isReview: Bool { transport is ReviewRouter }
     var isConnected: Bool { transport != nil }
     private(set) var locked = false
     private var lockID = UUID()
@@ -61,7 +62,7 @@ final class Workspace {
     }
 
     func lock() {
-        guard isConnected else { return }
+        guard isConnected, !isReview else { return }
         lockID = UUID()
         locked = true
     }
@@ -69,7 +70,7 @@ final class Workspace {
     func unlock() async throws {
         guard locked else { return }
         let stamp = lockID
-        try await authenticate("Unlock opngate")
+        try await authenticate("Unlock OPNGate")
         try Task.checkCancellation()
         guard stamp == lockID, isConnected else { throw CancellationError() }
         locked = false

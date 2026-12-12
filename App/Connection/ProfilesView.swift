@@ -4,6 +4,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct ProfilesView: View {
+    @Environment(\.colorTheme) private var theme
     @AppStorage("appearance") private var appearance: Appearance = .system
     @Environment(Workspace.self) private var workspace
     @Environment(\.dismiss) private var dismiss
@@ -19,7 +20,7 @@ struct ProfilesView: View {
                     Section("Current session") {
                         LabeledContent("Connected to", value: workspace.profile.name)
                         Button("Sign Out", systemImage: "rectangle.portrait.and.arrow.right") {
-                            workspace.signOut()
+                            if workspace.isReview { workspace.disconnect() } else { workspace.signOut() }
                             dismiss()
                         }
                     }
@@ -59,17 +60,19 @@ struct ProfilesView: View {
                     }
                 }
                 Section("Display") { AppearancePicker() }
+                ColorThemePicker()
+                SupporterSection()
             }
             .navigationTitle("Profiles")
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
             .onAppear(perform: reload)
         }
-        .preferredColorScheme(appearance.scheme)
+        .preferredColorScheme(theme.scheme(for: appearance))
         .privacySensitive()
         .overlay {
             if scenePhase != .active {
                 Color(uiColor: .systemBackground).ignoresSafeArea()
-                    .overlay { Label("opngate", systemImage: "lock.fill").font(.headline) }
+                    .overlay { Label("OPNGate", systemImage: "lock.fill").font(.headline) }
                     .accessibilityHidden(true)
             }
         }
@@ -333,7 +336,7 @@ private struct SavedProfileView: View {
             Button("Remove Profile and Key", role: .destructive, action: remove)
         } message: {
             Text(
-                "This removes the saved key and local history for this profile from opngate. The key remains active on the firewall."
+                "This removes the saved key and local history for this profile from OPNGate. The key remains active on the firewall."
             )
         }
         .onChange(of: scenePhase) { _, phase in
@@ -487,7 +490,7 @@ private struct CredentialSection: View {
             Text(title)
         } footer: {
             Text(
-                "The original file remains sensitive after import. opngate stores a saved key in this device’s Keychain."
+                "The original file remains sensitive after import. OPNGate stores a saved key in this device’s Keychain."
             )
         }
         .fileImporter(isPresented: $importer, allowedContentTypes: [.plainText, .data]) { result in

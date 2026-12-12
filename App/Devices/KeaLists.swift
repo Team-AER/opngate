@@ -51,7 +51,7 @@ struct KeaLeasesView: View {
             }
         }
         .scrollContentBackground(.hidden)
-        .background(Color.bwCanvas)
+        .background(ThemeFill.canvas)
         .navigationTitle("Leases")
         .searchable(text: $query, prompt: "Hostname, address or identifier")
         .refreshable { await load() }
@@ -157,7 +157,7 @@ struct KeaCollectionView: View {
             }
         }
         .scrollContentBackground(.hidden)
-        .background(Color.bwCanvas)
+        .background(ThemeFill.canvas)
         .navigationTitle(collection.title)
         .searchable(text: $query)
         .task(id: workspace.generation) {
@@ -270,7 +270,7 @@ struct KeaLogsView: View {
             }
         }
         .scrollContentBackground(.hidden)
-        .background(Color.bwCanvas)
+        .background(ThemeFill.canvas)
         .navigationTitle("Kea log")
         .searchable(text: $query, prompt: "Search recent entries")
         .onSubmit(of: .search) { Task { await load() } }
