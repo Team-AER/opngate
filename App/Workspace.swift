@@ -70,7 +70,7 @@ final class Workspace {
     func unlock() async throws {
         guard locked else { return }
         let stamp = lockID
-        try await authenticate("Unlock opngate")
+        try await authenticate("Unlock OPNGate")
         try Task.checkCancellation()
         guard stamp == lockID, isConnected else { throw CancellationError() }
         locked = false

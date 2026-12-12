@@ -1,6 +1,6 @@
-# opngate
+# OPNGate
 
-An independent native OPNsense administration client for iPhone and iPad. SwiftUI, Charts, Network.framework and Keychain. The project domain is `opngate.aer.app` and the bundle identifier is `app.aer.opngate`. The client connects directly to the selected appliance. It needs no hosted relay, analytics account or third-party runtime.
+An independent native OPNsense administration client for iPhone and iPad. SwiftUI, Charts, Network.framework and Keychain. The project website is [aer.app/opngate](https://aer.app/opngate/) and the bundle identifier is `app.aer.opngate`. The client connects directly to the selected appliance. It needs no hosted relay, analytics account or third-party runtime.
 
 **1.0 · Firewall administration.** Reviewed changes reach your firewall. Test on an isolated appliance first, keep an independent recovery path and use the least privilege needed. Production changes, firmware installation and recovery still need operator validation. The onboarding demo offers a read-only walkthrough using fictional data and does not contact an appliance. All firewall features are free. Any one-time supporter purchase unlocks the badge and all three extra color themes.
 
@@ -9,7 +9,7 @@ An independent native OPNsense administration client for iPhone and iPad. SwiftU
 1. Open the opngate scheme in Xcode and choose an iOS 26+ simulator or device. Select your own team and bundle identifier for physical builds.
 2. Enter the firewall HTTPS hostname or address including the port and choose **Verify HTTPS**. Allow local network access when prompted. For private certificates, use **Custom certificate** only with an independently verified SHA-256 fingerprint. The exact pin replaces normal certificate checks for that origin.
 3. Sign in with the OPNsense web GUI username and password. The account needs Diagnostics system information access. **Remember this login** saves one reusable web login per HTTPS origin on this device. Turn it off for one-time codes or combined password and OTP sign-ins. Saving requires a device passcode. Saved credentials are protected by Keychain user presence.
-4. When switching apps, opngate locks the session. Unlock with Touch ID, Face ID or the device passcode. After a relaunch or session expiry, opngate offers to reconnect with the preferred login. An interrupted change is never automatically retried.
+4. When switching apps, OPNGate locks the session. Unlock with Touch ID, Face ID or the device passcode. After a relaunch or session expiry, OPNGate offers to reconnect with the preferred login. An interrupted change is never automatically retried.
 5. **Profiles → Sign Out** clears the current local session and automatic reconnect preference. **Forget Credentials** removes a saved web login, pin and local history. Revocation of an account or API key is managed on the firewall.
 6. **API profiles** support system-trusted TLS, device-only API keys and Bonjour discovery of advertised HTTPS services. Selecting a saved key requires device authentication. Some appliances require manual entry.
 

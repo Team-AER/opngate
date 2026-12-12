@@ -65,7 +65,7 @@ struct SignInView: View {
                         Image("BrandMark").resizable().frame(width: 64, height: 64)
                             .clipShape(.rect(cornerRadius: 15)).accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("opngate").font(.largeTitle.bold())
+                            Text("OPNGate").font(.largeTitle.bold())
                             Text("Firewall administration").font(.subheadline.weight(.medium))
                                 .foregroundStyle(Color.bwMuted)
                         }

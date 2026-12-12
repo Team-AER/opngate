@@ -10,7 +10,7 @@ struct SupporterSection: View {
                 SupporterView(store: store)
             } label: {
                 HStack(spacing: 12) {
-                    Label("Support opngate", systemImage: "heart")
+                    Label("Support OPNGate", systemImage: "heart")
                     Spacer(minLength: 8)
                     if store.entitlements.hasBadge { SupporterBadge() }
                 }
@@ -44,7 +44,7 @@ struct SupporterView: View {
             Section {
                 VStack(alignment: .leading, spacing: 10) {
                     if store.entitlements.hasBadge { SupporterBadge() }
-                    Text(store.entitlements.hasBadge ? "Thank you for supporting opngate" : "Help maintain opngate")
+                    Text(store.entitlements.hasBadge ? "Thank you for supporting OPNGate" : "Help maintain OPNGate")
                         .font(.title3.weight(.semibold))
                     Text("A one-time contribution adds a Supporter badge and unlocks Cobalt, Violet, and Graphite themes. All firewall features stay free.")
                         .font(.subheadline)
@@ -83,7 +83,7 @@ struct SupporterView: View {
                 if let notice = store.notice { Text(notice).font(.footnote).foregroundStyle(.secondary) }
             }
         }
-        .navigationTitle("Support opngate")
+        .navigationTitle("Support OPNGate")
         .task {
             await store.refreshEntitlements()
             await store.loadCatalog()

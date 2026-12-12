@@ -114,7 +114,7 @@ final class SupporterStore {
                     notice = "The App Store returned an unexpected purchase."
                     return
                 }
-                notice = entitlements.owns(tier) ? "Thank you for supporting opngate." : "This purchase is no longer active."
+                notice = entitlements.owns(tier) ? "Thank you for supporting OPNGate." : "This purchase is no longer active."
             case .success(.unverified(_, _)):
                 notice = "The purchase could not be verified. You can try Restore Purchases."
             case .pending:

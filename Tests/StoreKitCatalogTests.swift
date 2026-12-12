@@ -9,16 +9,19 @@ final class StoreKitCatalogTests: XCTestCase {
     func testCatalogPurchaseAndRefund() async throws {
         let session = try SKTestSession(configurationFileNamed: "Supporter")
         session.resetToDefaultState()
+        session.storefront = "USA"
         session.disableDialogs = true
         session.clearTransactions()
         defer { session.clearTransactions() }
         let store = SupporterStore.shared
         // The simulator starts StoreKit asynchronously after switching to the local catalog.
-        for _ in 0..<10 {
+        // A cold simulator may need to start the App Store daemon and switch storefronts.
+        let timeout = ContinuousClock.now + .seconds(45)
+        repeat {
             await store.loadCatalog()
             if store.products.count == 3 { break }
-            try await Task.sleep(for: .milliseconds(300))
-        }
+            try await Task.sleep(for: .seconds(1))
+        } while ContinuousClock.now < timeout
         XCTAssertEqual(store.products.count, 3)
         for (tier, amount) in zip(SupporterTier.allCases, [1, 5, 10]) {
             let product = try XCTUnwrap(store.products[tier])

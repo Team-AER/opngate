@@ -51,7 +51,7 @@ struct OpnGateApp: App {
                     if phase != .active {
                         ZStack {
                             theme.canvas.ignoresSafeArea()
-                            Label("opngate", systemImage: "lock.fill").font(.headline)
+                            Label("OPNGate", systemImage: "lock.fill").font(.headline)
                         }.accessibilityHidden(true)
                     }
                 }
@@ -119,7 +119,7 @@ private struct RootView: View {
                                 }
                             }
                         }
-                    }.navigationTitle("opngate").consoleList()
+                    }.navigationTitle("OPNGate").consoleList()
                 } detail: {
                     stack(area).id(area)
                 }

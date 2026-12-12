@@ -71,7 +71,7 @@ struct ProfilesView: View {
         .overlay {
             if scenePhase != .active {
                 Color(uiColor: .systemBackground).ignoresSafeArea()
-                    .overlay { Label("opngate", systemImage: "lock.fill").font(.headline) }
+                    .overlay { Label("OPNGate", systemImage: "lock.fill").font(.headline) }
                     .accessibilityHidden(true)
             }
         }
@@ -335,7 +335,7 @@ private struct SavedProfileView: View {
             Button("Remove Profile and Key", role: .destructive, action: remove)
         } message: {
             Text(
-                "This removes the saved key and local history for this profile from opngate. The key remains active on the firewall."
+                "This removes the saved key and local history for this profile from OPNGate. The key remains active on the firewall."
             )
         }
         .onChange(of: scenePhase) { _, phase in
@@ -489,7 +489,7 @@ private struct CredentialSection: View {
             Text(title)
         } footer: {
             Text(
-                "The original file remains sensitive after import. opngate stores a saved key in this device’s Keychain."
+                "The original file remains sensitive after import. OPNGate stores a saved key in this device’s Keychain."
             )
         }
         .fileImporter(isPresented: $importer, allowedContentTypes: [.plainText, .data]) { result in
