@@ -43,6 +43,19 @@ final class SupporterTests: XCTestCase {
 }
 
 extension SupporterTests {
+    func testBlackPreservesAppearanceAndRequiresActiveSupport() {
+        XCTAssertEqual(ColorTheme.black.title, "Black")
+        XCTAssertEqual(ColorTheme.black.canvas, .black)
+        XCTAssertNotEqual(ColorTheme.black.surface, ColorTheme.black.canvas)
+        let fallback = ColorTheme.black.active(for: SupporterEntitlements())
+        XCTAssertEqual(fallback, .copper)
+        for appearance in Appearance.allCases {
+            XCTAssertEqual(ColorTheme.black.scheme(for: appearance), .dark)
+            XCTAssertEqual(fallback.scheme(for: appearance), appearance.scheme)
+            XCTAssertEqual(ColorTheme.graphite.scheme(for: appearance), appearance.scheme)
+        }
+    }
+
     func testAnyVerifiedContributionUnlocksEveryColorTheme() {
         for tier in SupporterTier.allCases {
             var support = SupporterEntitlements()
@@ -50,6 +63,7 @@ extension SupporterTests {
             support.applyVerified(productID: tier.id, type: .nonConsumable, transactionID: 1, revoked: false)
             XCTAssertEqual(ColorTheme.allCases.filter { $0.isAvailable(for: support) }, ColorTheme.allCases)
             XCTAssertEqual(ColorTheme.violet.active(for: support), .violet)
+            XCTAssertEqual(ColorTheme.black.active(for: support), .black)
         }
     }
 

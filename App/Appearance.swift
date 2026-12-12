@@ -22,7 +22,7 @@ enum Appearance: String, CaseIterable, Identifiable {
 }
 
 enum ColorTheme: String, CaseIterable, Identifiable, Sendable {
-    case copper, cobalt, violet, graphite
+    case copper, cobalt, violet, graphite, black
 
     var id: Self { self }
     var title: String { rawValue.capitalized }
@@ -35,12 +35,17 @@ enum ColorTheme: String, CaseIterable, Identifiable, Sendable {
         isAvailable(for: support) ? self : .copper
     }
 
+    func scheme(for appearance: Appearance) -> ColorScheme? {
+        self == .black ? .dark : appearance.scheme
+    }
+
     var accent: Color {
         switch self {
         case .copper: .bwAccent
         case .cobalt: .adaptive(0x214EA8, 0x91BDFF)
         case .violet: .adaptive(0x7438AA, 0xCAA5FF)
         case .graphite: .adaptive(0x475262, 0xD1DBE9)
+        case .black: Color(red: 1, green: 0.60, blue: 0.32)
         }
     }
 
@@ -50,6 +55,7 @@ enum ColorTheme: String, CaseIterable, Identifiable, Sendable {
         case .cobalt: .adaptive(0xEFF4FB, 0x0B1528)
         case .violet: .adaptive(0xF5F0F9, 0x171021)
         case .graphite: .adaptive(0xF1F2F4, 0x13171C)
+        case .black: Color.black
         }
     }
 
@@ -59,6 +65,7 @@ enum ColorTheme: String, CaseIterable, Identifiable, Sendable {
         case .cobalt: .adaptive(0xFCFDFF, 0x172641)
         case .violet: .adaptive(0xFEFCFF, 0x281D35)
         case .graphite: .adaptive(0xFDFDFE, 0x242A33)
+        case .black: Color(white: 0.065)
         }
     }
 }
@@ -68,11 +75,17 @@ extension EnvironmentValues {
 }
 
 struct AppearancePicker: View {
+    @Environment(\.colorTheme) private var theme
     @AppStorage("appearance") private var appearance: Appearance = .system
     var body: some View {
-        Picker("Appearance", selection: $appearance) {
-            ForEach(Appearance.allCases) { mode in
-                Label(mode.rawValue, systemImage: mode.symbol).tag(mode)
+        if theme == .black {
+            Label("Black uses Dark appearance", systemImage: "moon.fill")
+                .foregroundStyle(.secondary)
+        } else {
+            Picker("Appearance", selection: $appearance) {
+                ForEach(Appearance.allCases) { mode in
+                    Label(mode.rawValue, systemImage: mode.symbol).tag(mode)
+                }
             }
         }
     }
@@ -106,7 +119,9 @@ struct ColorThemePicker: View {
             Text("Color theme")
         } footer: {
             if !support.entitlements.hasBadge {
-                Text("Any supporter contribution unlocks Cobalt, Violet, and Graphite.")
+                Text("Any supporter contribution unlocks Cobalt, Violet, Graphite, and Black.")
+            } else if selected == .black {
+                Text("Choose another color theme to restore your previous appearance.")
             }
         }
     }

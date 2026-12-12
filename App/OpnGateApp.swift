@@ -37,7 +37,7 @@ struct OpnGateApp: App {
             }.id(session.generation).environment(session)
                 .environment(\.colorTheme, theme)
                 .tint(theme.accent)
-                .preferredColorScheme(appearance.scheme)
+                .preferredColorScheme(theme.scheme(for: appearance))
                 .task { await support.refreshEntitlements() }
                 .alert(
                     "Sign-in notice",

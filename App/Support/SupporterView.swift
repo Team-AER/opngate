@@ -46,7 +46,7 @@ struct SupporterView: View {
                     if store.entitlements.hasBadge { SupporterBadge() }
                     Text(store.entitlements.hasBadge ? "Thank you for supporting OPNGate" : "Help maintain OPNGate")
                         .font(.title3.weight(.semibold))
-                    Text("A one-time contribution adds a Supporter badge and unlocks Cobalt, Violet, and Graphite themes. All firewall features stay free.")
+                    Text("A one-time contribution adds a Supporter badge and unlocks Cobalt, Violet, Graphite, and Black themes. All firewall features stay free.")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }

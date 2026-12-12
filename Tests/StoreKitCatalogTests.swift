@@ -14,7 +14,6 @@ final class StoreKitCatalogTests: XCTestCase {
         session.clearTransactions()
         defer { session.clearTransactions() }
         let store = SupporterStore.shared
-        // The simulator starts StoreKit asynchronously after switching to the local catalog.
         // A cold simulator may need to start the App Store daemon and switch storefronts.
         let timeout = ContinuousClock.now + .seconds(45)
         repeat {
@@ -35,7 +34,7 @@ final class StoreKitCatalogTests: XCTestCase {
             try await Task.sleep(for: .milliseconds(250))
         }
         XCTAssertTrue(store.entitlements.hasBadge)
-        XCTAssertEqual(ColorTheme.violet.active(for: store.entitlements), .violet)
+        XCTAssertEqual(ColorTheme.black.active(for: store.entitlements), .black)
         let transaction = try XCTUnwrap(session.allTransactions().first)
         try session.refundTransaction(identifier: transaction.identifier)
         for _ in 0..<10 {
@@ -44,6 +43,6 @@ final class StoreKitCatalogTests: XCTestCase {
             try await Task.sleep(for: .milliseconds(250))
         }
         XCTAssertFalse(store.entitlements.hasBadge)
-        XCTAssertEqual(ColorTheme.violet.active(for: store.entitlements), .copper)
+        XCTAssertEqual(ColorTheme.black.active(for: store.entitlements), .copper)
     }
 }

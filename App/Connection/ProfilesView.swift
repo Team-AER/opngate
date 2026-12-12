@@ -4,6 +4,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct ProfilesView: View {
+    @Environment(\.colorTheme) private var theme
     @AppStorage("appearance") private var appearance: Appearance = .system
     @Environment(Workspace.self) private var workspace
     @Environment(\.dismiss) private var dismiss
@@ -66,7 +67,7 @@ struct ProfilesView: View {
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
             .onAppear(perform: reload)
         }
-        .preferredColorScheme(appearance.scheme)
+        .preferredColorScheme(theme.scheme(for: appearance))
         .privacySensitive()
         .overlay {
             if scenePhase != .active {
