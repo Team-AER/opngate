@@ -89,3 +89,13 @@ final class SessionAccessTests: XCTestCase {
         XCTAssertThrowsError(try saved.checkIdentity(identity))
     }
 }
+
+@MainActor
+final class DashboardLabelTests: XCTestCase {
+    func testUptimeNormalizesAppliancePrefix() {
+        XCTAssertEqual(Dashboard.uptimeText(" up 2 days, 01:10 "), "2 days, 01:10")
+        XCTAssertEqual(Dashboard.uptimeText("Up 03:12"), "03:12")
+        XCTAssertEqual(Dashboard.uptimeText("4 days"), "4 days")
+        XCTAssertEqual(Dashboard.uptimeText("  "), "")
+    }
+}

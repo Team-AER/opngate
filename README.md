@@ -2,7 +2,7 @@
 
 An independent native OPNsense administration client for iPhone and iPad. SwiftUI, Charts, Network.framework and Keychain. The project domain is `opngate.aer.app` and the bundle identifier is `app.aer.opngate`. The client connects directly to the selected appliance. It needs no hosted relay, analytics account or third-party runtime.
 
-**0.2.0 · Live administration preview.** Reviewed changes reach your firewall. Test on an isolated appliance first, keep an independent recovery path and use the least privilege needed. Production changes, firmware installation and recovery still need operator validation. The app contains no sample workspace.
+**1.0 · Firewall administration.** Reviewed changes reach your firewall. Test on an isolated appliance first, keep an independent recovery path and use the least privilege needed. Production changes, firmware installation and recovery still need operator validation. The onboarding demo offers a read-only walkthrough using fictional data and does not contact an appliance. The optional App Store Supporter badge does not unlock firewall features.
 
 ## Sign in
 
@@ -26,7 +26,7 @@ Choose **System**, **Light** or **Dark** from the appearance menu at sign-in or 
 - **Administration** supports edits and apply actions for mapped resources, Kea changes, service and power controls, firmware checks and updates, package operations, local backup revision review and snapshot management.
 - **Coverage** varies by release, permissions and installed services. Some tools hand off to the appliance web admin. Those links use separate browser authentication. Legacy pages show selected fields in web sessions. VPN key and capture lists expose metadata only.
 
-See the [navigation inventory](Docs/Inventory.md), [engineering notes](Docs/Engineering.md) and [security policy](SECURITY.md).
+See [Support](SUPPORT.md), [Privacy](PRIVACY.md), the [navigation inventory](Docs/Inventory.md), [engineering notes](Docs/Engineering.md) and the [security policy](SECURITY.md).
 
 ## Build and contribute
 

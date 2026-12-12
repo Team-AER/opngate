@@ -19,7 +19,7 @@ struct ProfilesView: View {
                     Section("Current session") {
                         LabeledContent("Connected to", value: workspace.profile.name)
                         Button("Sign Out", systemImage: "rectangle.portrait.and.arrow.right") {
-                            workspace.signOut()
+                            if workspace.isReview { workspace.disconnect() } else { workspace.signOut() }
                             dismiss()
                         }
                     }
@@ -59,6 +59,7 @@ struct ProfilesView: View {
                     }
                 }
                 Section("Display") { AppearancePicker() }
+                SupporterSection()
             }
             .navigationTitle("Profiles")
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }

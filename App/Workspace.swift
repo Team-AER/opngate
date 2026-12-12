@@ -51,6 +51,7 @@ final class Workspace {
     private var transport: (any Transport)?
     private let file: URL
     private let authenticate: @MainActor (String) async throws -> Void
+    var isReview: Bool { transport is ReviewRouter }
     var isConnected: Bool { transport != nil }
     private(set) var locked = false
     private var lockID = UUID()
@@ -61,7 +62,7 @@ final class Workspace {
     }
 
     func lock() {
-        guard isConnected else { return }
+        guard isConnected, !isReview else { return }
         lockID = UUID()
         locked = true
     }

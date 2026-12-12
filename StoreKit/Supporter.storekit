@@ -1,0 +1,62 @@
+{
+  "identifier": "E9362A9A-1B48-4482-9710-F1B9071CDE20",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "1.00",
+      "familyShareable": false,
+      "internalID": "3159D292-325B-4EE2-B92B-8FD2C9DA1F4C",
+      "localizations": [
+        {
+          "description": "A one-time contribution to development and a Supporter badge.",
+          "displayName": "Small contribution",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "app.aer.opngate.support.1",
+      "referenceName": "opngate Small Contribution",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "5.00",
+      "familyShareable": false,
+      "internalID": "62706B89-E1F9-4340-BAF8-38D672BF422A",
+      "localizations": [
+        {
+          "description": "A one-time contribution to development and a Supporter badge.",
+          "displayName": "Medium contribution",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "app.aer.opngate.support.5",
+      "referenceName": "opngate Medium Contribution",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "10.00",
+      "familyShareable": false,
+      "internalID": "DA7675C5-29BB-45E5-B8DD-38D0C5191EEE",
+      "localizations": [
+        {
+          "description": "A one-time contribution to development and a Supporter badge.",
+          "displayName": "Large contribution",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "app.aer.opngate.support.10",
+      "referenceName": "opngate Large Contribution",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_failTransactionsEnabled": false,
+    "_locale": "en_US",
+    "_storefront": "USA",
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}

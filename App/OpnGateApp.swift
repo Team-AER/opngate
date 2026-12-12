@@ -33,6 +33,7 @@ struct OpnGateApp: App {
             }.id(session.generation).environment(session)
                 .tint(.bwAccent)
                 .preferredColorScheme(appearance.scheme)
+                .task { await SupporterStore.shared.refreshEntitlements() }
                 .alert(
                     "Sign-in notice",
                     isPresented: Binding(get: { session.notice != nil }, set: { if !$0 { session.notice = nil } })
@@ -77,6 +78,7 @@ enum Area: String, CaseIterable, Identifiable {
 private struct RootView: View {
     @Environment(Workspace.self) private var workspace
     @Environment(\.horizontalSizeClass) private var size
+    @Environment(\.dynamicTypeSize) private var type
     @State private var area: Area = .home
     @State private var profiles = false
     @State private var paths: [Area: NavigationPath] = [:]
@@ -122,15 +124,29 @@ private struct RootView: View {
                 }
             }
         }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if workspace.isReview {
+                HStack {
+                    Label("Offline demo", systemImage: "play.circle")
+                    Spacer()
+                    Button("Exit demo") { workspace.disconnect() }
+                        .frame(minHeight: 44).accessibilityIdentifier("exit-demo")
+                }
+                .font(.subheadline.weight(.semibold)).padding(.horizontal)
+                .background(Color.bwSurface)
+            }
+        }
         .sheet(isPresented: $profiles) { ProfilesView() }
     }
 
     private var profileLabel: some View {
         HStack(spacing: 6) {
             Image(systemName: "server.rack")
-            Text(workspace.profile.name).lineLimit(1).truncationMode(.middle).font(.subheadline.weight(.semibold))
-                .frame(maxWidth: size == .regular ? 230 : 136, alignment: .leading).fixedSize(
-                    horizontal: true, vertical: false)
+            if !type.isAccessibilitySize {
+                Text(workspace.profile.name).lineLimit(1).truncationMode(.middle)
+                    .font(.subheadline.weight(.semibold))
+                    .frame(maxWidth: size == .regular ? 230 : 132, alignment: .leading)
+            }
             Text(workspace.canWrite ? "MANAGE" : "READ ONLY").fixedSize()
                 .font(.caption2.bold().monospaced()).foregroundStyle(Color.bwAccent)
             Image(systemName: "chevron.down").font(.caption2)
@@ -157,7 +173,7 @@ private struct RootView: View {
                     }
                     .tint(.primary)
                     .accessibilityIdentifier("profiles")
-                    .accessibilityLabel("Profiles, \(workspace.profile.name), \(workspace.profile.environment)")
+                    .accessibilityLabel("Profiles, \(workspace.profile.name), \(workspace.profile.environment), \(workspace.canWrite ? "Manage" : "Read only")")
                 }
             }
             .navigationDestination(for: String.self) { route in AdminDestination(route: route) }

@@ -37,6 +37,15 @@ final class AdminFlows: XCTestCase {
         XCTAssertTrue(app.buttons["Verify HTTPS"].isEnabled)
         XCTAssertFalse(app.secureTextFields.firstMatch.exists)
     }
+    func testGuestTourAndExit() {
+        app.buttons["explore-demo"].tap()
+        app.buttons["Enter demo"].tap()
+        XCTAssertTrue(app.navigationBars["Dashboard"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["Offline demo"].exists)
+        app.buttons["exit-demo"].tap()
+        XCTAssertTrue(app.buttons["Verify HTTPS"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.secureTextFields.firstMatch.exists)
+    }
     func testAPIProfiles() {
         app.buttons["profiles"].firstMatch.tap()
         XCTAssertTrue(app.navigationBars["Profiles"].waitForExistence(timeout: 6))

@@ -40,6 +40,7 @@ struct SignInView: View {
     @State private var busy = false
     @State private var problem: String?
     @State private var profiles = false
+    @State private var demo = false
     @State private var client: RouterSession?
     @State private var work: Task<Void, Never>?
     @FocusState private var focus: Field?
@@ -60,14 +61,14 @@ struct SignInView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Image(systemName: "network.badge.shield.half.filled").font(.system(size: 38, weight: .medium))
-                            .foregroundStyle(Color.bwAccent).accessibilityHidden(true)
-                        Text("opngate").font(.largeTitle.bold())
-                        Label("Firewall administration", systemImage: "lock.shield.fill").font(
-                            .subheadline.weight(.semibold)
-                        )
-                        .foregroundStyle(Color.bwPositive)
+                    HStack(spacing: 16) {
+                        Image("BrandMark").resizable().frame(width: 64, height: 64)
+                            .clipShape(.rect(cornerRadius: 15)).accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("opngate").font(.largeTitle.bold())
+                            Text("Firewall administration").font(.subheadline.weight(.medium))
+                                .foregroundStyle(Color.bwMuted)
+                        }
                     }.padding(.bottom, 6)
                     if !saved.isEmpty && client == nil {
                         VStack(alignment: .leading, spacing: 12) {
@@ -107,7 +108,7 @@ struct SignInView: View {
                                         focus == .address ? Color.bwAccent : Color.bwMuted.opacity(0.5),
                                         lineWidth: focus == .address ? 2 : 1)
                                 }
-                            Text("Include the HTTPS port if it differs from 443.").font(.footnote).foregroundStyle(
+                            Text("For a custom HTTPS port, enter host:port.").font(.footnote).foregroundStyle(
                                 Color.bwMuted)
                         }
                         if client == nil && !busy && (target == nil || pinned?.expiry.isEmpty != false) {
@@ -188,6 +189,29 @@ struct SignInView: View {
                             .font(.footnote).foregroundStyle(.secondary)
                     }
                     if client == nil && !busy {
+                        Button {
+                            focus = nil
+                            demo = true
+                        } label: {
+                            HStack(spacing: 12) {
+                                Image(systemName: "play.circle.fill").font(.title2)
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text("Explore demo").font(.headline)
+                                    Text("Sample network · Offline").font(.footnote).foregroundStyle(Color.bwMuted)
+                                }
+                                Spacer()
+                                Image(systemName: "chevron.right").font(.caption)
+                            }.surface()
+                        }.accessibilityIdentifier("explore-demo")
+                        .alert("Studio firewall", isPresented: $demo) {
+                            Button("Enter demo") {
+                                clear()
+                                workspace.select(ReviewRouter.profile, transport: ReviewRouter())
+                            }
+                            Button("Cancel", role: .cancel) {}
+                        } message: {
+                            Text("Use the built-in guest account to explore fictional data. This read-only demo never connects to a firewall.")
+                        }
                         Button("API profiles", systemImage: "person.crop.rectangle") { profiles = true }
                             .font(.body.weight(.medium)).frame(maxWidth: .infinity, minHeight: 44)
                             .accessibilityIdentifier("profiles")
