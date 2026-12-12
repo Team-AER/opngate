@@ -26,9 +26,18 @@ struct OpnGateApp: App {
     @AppStorage("appearance") private var appearance: Appearance = .system
     @AppStorage("colorTheme") private var selectedTheme: ColorTheme = .copper
     @State private var session = Workspace()
-    @State private var support = SupporterStore.shared
+    @State private var support: SupporterStore? = {
+        #if DEBUG
+        // Hosted unit tests must configure SKTestSession before the first StoreKit request.
+        // Initializing the transaction listener earlier binds a fresh process to the sandbox.
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil { return nil }
+        #endif
+        return .shared
+    }()
     @Environment(\.scenePhase) private var phase
-    private var theme: ColorTheme { selectedTheme.active(for: support.entitlements) }
+    private var theme: ColorTheme {
+        selectedTheme.active(for: support?.entitlements ?? SupporterEntitlements())
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -38,7 +47,7 @@ struct OpnGateApp: App {
                 .environment(\.colorTheme, theme)
                 .tint(theme.accent)
                 .preferredColorScheme(theme.scheme(for: appearance))
-                .task { await support.refreshEntitlements() }
+                .task { await support?.refreshEntitlements() }
                 .alert(
                     "Sign-in notice",
                     isPresented: Binding(get: { session.notice != nil }, set: { if !$0 { session.notice = nil } })
@@ -57,7 +66,7 @@ struct OpnGateApp: App {
                 }
                 .onChange(of: phase) { _, next in
                     if next == .background { session.lock() }
-                    if next == .active { Task { await support.refreshEntitlements() } }
+                    if next == .active { Task { await support?.refreshEntitlements() } }
                 }
         }
     }
