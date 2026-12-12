@@ -51,7 +51,7 @@ targets:
   opngateTests:
     type: bundle.unit-test
     platform: iOS
-    sources: [Tests]
+    sources: [Tests, StoreKit]
     dependencies:
       - target: opngate
       - package: OpnGateKit

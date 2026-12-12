@@ -5,7 +5,7 @@
     {
       "displayPrice": "1.00",
       "familyShareable": false,
-      "internalID": "3159D292-325B-4EE2-B92B-8FD2C9DA1F4C",
+      "internalID": "1000000000",
       "localizations": [
         {
           "description": "Supporter badge and all color themes.",
@@ -20,7 +20,7 @@
     {
       "displayPrice": "5.00",
       "familyShareable": false,
-      "internalID": "62706B89-E1F9-4340-BAF8-38D672BF422A",
+      "internalID": "1000000001",
       "localizations": [
         {
           "description": "Supporter badge and all color themes.",
@@ -35,7 +35,7 @@
     {
       "displayPrice": "10.00",
       "familyShareable": false,
-      "internalID": "DA7675C5-29BB-45E5-B8DD-38D0C5191EEE",
+      "internalID": "1000000002",
       "localizations": [
         {
           "description": "Supporter badge and all color themes.",

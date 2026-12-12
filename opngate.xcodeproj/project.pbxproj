@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		074BE6E26F3EE83903183777 /* OPNsense-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = D05CA80D4EDA2CCC43B6DB8A /* OPNsense-LICENSE.txt */; };
 		09034466CFB88C1CAD041CF5 /* Appearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72678FA2502B9DB58E6DEFB0 /* Appearance.swift */; };
+		175B47CC9868EF36C53CC6BF /* Supporter.storekit in Resources */ = {isa = PBXBuildFile; fileRef = 901DF6C150A54952A21CDFF4 /* Supporter.storekit */; };
 		193590D68893167D1405EA86 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F687A7AFBF5B4F9379833378 /* HomeView.swift */; };
 		1B41F05A22AB6437A39DCABA /* FirmwareModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 284D6CD086485D6BD52BF519 /* FirmwareModel.swift */; };
 		1F185CCE3D58AAC880A4BD7F /* BackupHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B37ED4F20747245DFFB6238 /* BackupHistory.swift */; };
@@ -64,6 +65,7 @@
 		F8297CEBDCDC47B459A976E1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C43EC962969649E4544B57FB /* Assets.xcassets */; };
 		F90F81A94A418266F2FA6EDB /* ReviewRouterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D118A14FC0AAF72B40939AA /* ReviewRouterTests.swift */; };
 		F95FDC2CAEDEE081B88AD6B5 /* ServicesRuntime.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED7D40EBEE3FDB8673DEC32D /* ServicesRuntime.swift */; };
+		FA20657B748376C83B2DEEA6 /* StoreKitCatalogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A9518D8DD5413A4FD8F8B01 /* StoreKitCatalogTests.swift */; };
 		FA40272099A13D25F4035DD0 /* ReviewRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C472D0BEC54B5AB5A294DA2 /* ReviewRouter.swift */; };
 /* End PBXBuildFile section */
 
@@ -117,7 +119,9 @@
 		7B37ED4F20747245DFFB6238 /* BackupHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupHistory.swift; sourceTree = "<group>"; };
 		8201516871523595F9C38609 /* RouteAudit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteAudit.swift; sourceTree = "<group>"; };
 		827D5902E981CAD5620E32B5 /* MountAudit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MountAudit.swift; sourceTree = "<group>"; };
+		8A9518D8DD5413A4FD8F8B01 /* StoreKitCatalogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreKitCatalogTests.swift; sourceTree = "<group>"; };
 		8C472D0BEC54B5AB5A294DA2 /* ReviewRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewRouter.swift; sourceTree = "<group>"; };
+		901DF6C150A54952A21CDFF4 /* Supporter.storekit */ = {isa = PBXFileReference; path = Supporter.storekit; sourceTree = "<group>"; };
 		90C822762BE3265D90604890 /* opngate */ = {isa = PBXFileReference; lastKnownFileType = folder; name = opngate; path = .; sourceTree = SOURCE_ROOT; };
 		97F793F1DE0F856758CBC003 /* Reports.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Reports.swift; sourceTree = "<group>"; };
 		A17785B903085642623CF323 /* FirmwareViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirmwareViews.swift; sourceTree = "<group>"; };
@@ -203,6 +207,7 @@
 				1D118A14FC0AAF72B40939AA /* ReviewRouterTests.swift */,
 				8201516871523595F9C38609 /* RouteAudit.swift */,
 				FFB9D30F0AEF289BB44FAF3D /* SessionAccessTests.swift */,
+				8A9518D8DD5413A4FD8F8B01 /* StoreKitCatalogTests.swift */,
 				A6CD594F984B7FC77A1319C4 /* SupporterTests.swift */,
 				09F5E6605FDC5EC8A51EDC64 /* WebVaultTests.swift */,
 				53B8EAEC8D191591720C8A3F /* WorkspaceTests.swift */,
@@ -215,6 +220,7 @@
 			children = (
 				58760FD9705D8273CDDC0F9B /* App */,
 				73179C04CD501185550B9474 /* Packages */,
+				EC5F6687F069CEA7EFAE1CDD /* StoreKit */,
 				381A80D0BBECED898382F1A8 /* Tests */,
 				D5399C66F876156D953C9FA0 /* UITests */,
 				B62505CABBA427EBB07A2BAD /* Products */,
@@ -345,6 +351,14 @@
 			path = Devices;
 			sourceTree = "<group>";
 		};
+		EC5F6687F069CEA7EFAE1CDD /* StoreKit */ = {
+			isa = PBXGroup;
+			children = (
+				901DF6C150A54952A21CDFF4 /* Supporter.storekit */,
+			);
+			path = StoreKit;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -353,6 +367,7 @@
 			buildConfigurationList = 28A101453E132AB64DF57E1E /* Build configuration list for PBXNativeTarget "opngateTests" */;
 			buildPhases = (
 				C22D4BB5C11BC4862E35D5CD /* Sources */,
+				CFE80C546F4317B90A331FAD /* Resources */,
 				7B07909FFCE9E1FBE02E9C87 /* Frameworks */,
 			);
 			buildRules = (
@@ -445,6 +460,14 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		CFE80C546F4317B90A331FAD /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				175B47CC9868EF36C53CC6BF /* Supporter.storekit in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		E93F8B4B139C79E469109A44 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -482,6 +505,7 @@
 				F90F81A94A418266F2FA6EDB /* ReviewRouterTests.swift in Sources */,
 				742EBA3260843E0261D2F8E9 /* RouteAudit.swift in Sources */,
 				8ED94CF7D1DD0CE64B1E8563 /* SessionAccessTests.swift in Sources */,
+				FA20657B748376C83B2DEEA6 /* StoreKitCatalogTests.swift in Sources */,
 				BF2FD49A8671A5E1F5A693B4 /* SupporterTests.swift in Sources */,
 				81EDFB470F4465B168767BE7 /* WebVaultTests.swift in Sources */,
 				64848B0BC0438CB5F71982E1 /* WorkspaceTests.swift in Sources */,
