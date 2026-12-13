@@ -42,6 +42,7 @@
 		7C91A30F872FE29F673EB399 /* FirewallEvents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1093490509FAAF967ACE2682 /* FirewallEvents.swift */; };
 		81EDFB470F4465B168767BE7 /* WebVaultTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09F5E6605FDC5EC8A51EDC64 /* WebVaultTests.swift */; };
 		88696DD05E0383D54E1B328A /* SignInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A89C6E905045208138313D3 /* SignInView.swift */; };
+		89172DE875033CDB6CE923E1 /* CopyValue.swift in Sources */ = {isa = PBXBuildFile; fileRef = E40CD7852225634F170B4C74 /* CopyValue.swift */; };
 		8CDB228E4FD12F2CF387D461 /* Legacy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3941D037D39A4FE42DCBF13C /* Legacy.swift */; };
 		8ED94CF7D1DD0CE64B1E8563 /* SessionAccessTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFB9D30F0AEF289BB44FAF3D /* SessionAccessTests.swift */; };
 		8EFB16CF8F746DE4B35F6895 /* OpnGateKit in Frameworks */ = {isa = PBXBuildFile; productRef = BFA55A1261D2F9E43A8F7D16 /* OpnGateKit */; };
@@ -62,6 +63,7 @@
 		C98A3E48B74623B4B77949E6 /* AdminFlows.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D5B36D09442345853130703 /* AdminFlows.swift */; };
 		CF763DFBED0CDA9D95C068F5 /* FingerprintView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC988DB290807231A1BAE669 /* FingerprintView.swift */; };
 		EA02DBD23B4857AADFB5C51C /* Resource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 162D17659102EB41E0B8A634 /* Resource.swift */; };
+		EB6BA40704D211D35CC205FD /* LeaseWorkflow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DBE1A057FB07A41E9016628 /* LeaseWorkflow.swift */; };
 		EE0A6A0A6E0E9735633F8819 /* DeviceData.swift in Sources */ = {isa = PBXBuildFile; fileRef = E36AA740A9BD4E1713E3DEA0 /* DeviceData.swift */; };
 		EFB24CDA854DDDDCCB1229C7 /* KeaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D49565303072290E7E692DCD /* KeaView.swift */; };
 		F8297CEBDCDC47B459A976E1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C43EC962969649E4544B57FB /* Assets.xcassets */; };
@@ -111,6 +113,7 @@
 		3D5B36D09442345853130703 /* AdminFlows.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminFlows.swift; sourceTree = "<group>"; };
 		44C1499EBDC659CE3C43A96F /* WebVault.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebVault.swift; sourceTree = "<group>"; };
 		4C8E435EE41A20D88A397B54 /* LocalDiscovery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalDiscovery.swift; sourceTree = "<group>"; };
+		4DBE1A057FB07A41E9016628 /* LeaseWorkflow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeaseWorkflow.swift; sourceTree = "<group>"; };
 		52031255B0D9356554E26C3E /* ProfileStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileStore.swift; sourceTree = "<group>"; };
 		53B8EAEC8D191591720C8A3F /* WorkspaceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceTests.swift; sourceTree = "<group>"; };
 		58E0EDF238424AAF36D52FD0 /* ReadPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadPolicy.swift; sourceTree = "<group>"; };
@@ -143,6 +146,7 @@
 		D7D2AD871EC211610325A912 /* opngateUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = opngateUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		DE1C1578BDD6558ABAE40797 /* ResilienceAudit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResilienceAudit.swift; sourceTree = "<group>"; };
 		E36AA740A9BD4E1713E3DEA0 /* DeviceData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceData.swift; sourceTree = "<group>"; };
+		E40CD7852225634F170B4C74 /* CopyValue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CopyValue.swift; sourceTree = "<group>"; };
 		E48A983255A179A6E1275CF5 /* SupporterStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupporterStore.swift; sourceTree = "<group>"; };
 		EC988DB290807231A1BAE669 /* FingerprintView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FingerprintView.swift; sourceTree = "<group>"; };
 		ECE5E2EABE762A5CF7C0782C /* DevicesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DevicesTests.swift; sourceTree = "<group>"; };
@@ -245,6 +249,7 @@
 			children = (
 				72678FA2502B9DB58E6DEFB0 /* Appearance.swift */,
 				C43EC962969649E4544B57FB /* Assets.xcassets */,
+				E40CD7852225634F170B4C74 /* CopyValue.swift */,
 				D15143CA2CAE7C76E0ACB00C /* OpnGateApp.swift */,
 				A19BF8A1C02F20AD3CB92F78 /* PrivacyInfo.xcprivacy */,
 				58E0EDF238424AAF36D52FD0 /* ReadPolicy.swift */,
@@ -353,6 +358,7 @@
 				A917F234F745CF1BD9096925 /* KeaFields.swift */,
 				01F2DD503284B7A59B880650 /* KeaLists.swift */,
 				D49565303072290E7E692DCD /* KeaView.swift */,
+				4DBE1A057FB07A41E9016628 /* LeaseWorkflow.swift */,
 			);
 			path = Devices;
 			sourceTree = "<group>";
@@ -526,6 +532,7 @@
 				1F185CCE3D58AAC880A4BD7F /* BackupHistory.swift in Sources */,
 				AE9DBE5C29357905990124CE /* Catalog.swift in Sources */,
 				11F045A75F4AA76FA257071A /* CertificateFingerprint.swift in Sources */,
+				89172DE875033CDB6CE923E1 /* CopyValue.swift in Sources */,
 				EE0A6A0A6E0E9735633F8819 /* DeviceData.swift in Sources */,
 				37893BC003E5D9951EC61606 /* DevicesView.swift in Sources */,
 				CF763DFBED0CDA9D95C068F5 /* FingerprintView.swift in Sources */,
@@ -541,6 +548,7 @@
 				46866F8B0E5034962E3B7BF9 /* KeaFields.swift in Sources */,
 				8FAEEE23546713940E5CBEA2 /* KeaLists.swift in Sources */,
 				EFB24CDA854DDDDCCB1229C7 /* KeaView.swift in Sources */,
+				EB6BA40704D211D35CC205FD /* LeaseWorkflow.swift in Sources */,
 				8CDB228E4FD12F2CF387D461 /* Legacy.swift in Sources */,
 				79520D72D1C5319111868E30 /* LocalDiscovery.swift in Sources */,
 				780A8A8BA1911B94D5058D39 /* Monitoring.swift in Sources */,

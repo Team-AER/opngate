@@ -214,7 +214,12 @@ struct DeviceGroup: Identifiable {
                 candidate.source.rawValue,
             ].joined(separator: " ")
         }.joined(separator: " ")
-        return terms.allSatisfy { text.localizedCaseInsensitiveContains($0) }
+        return terms.allSatisfy { term in
+            if let address = DHCPAddress(String(term)) {
+                return ([primary] + evidence).contains { DHCPAddress($0.address) == address }
+            }
+            return text.localizedCaseInsensitiveContains(term)
+        }
     }
 }
 

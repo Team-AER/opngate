@@ -50,7 +50,12 @@ struct FirewallLogEvent: Identifiable, Equatable {
 
     func matches(_ query: String) -> Bool {
         let combined = [date, interface, direction, action, proto, from, to, label, ruleID].joined(separator: " ")
-        return query.split(whereSeparator: \.isWhitespace).allSatisfy { combined.localizedCaseInsensitiveContains($0) }
+        return query.split(whereSeparator: \.isWhitespace).allSatisfy { term in
+            if let address = DHCPAddress(String(term)) {
+                return address == DHCPAddress(source) || address == DHCPAddress(destination)
+            }
+            return combined.localizedCaseInsensitiveContains(term)
+        }
     }
 
     static func parse(_ response: JSON) throws -> [Self] {
@@ -124,6 +129,11 @@ struct FirewallEventsView: View {
                         FirewallEventInspector(event: event)
                     } label: {
                         eventRow(event)
+                    }
+                    .contextMenu {
+                        CopyCommand("source IP", event.source)
+                        CopyCommand("destination IP", event.destination)
+                        CopyCommand("rule ID", event.ruleID)
                     }
                 }
             } header: {
@@ -260,13 +270,31 @@ private struct FirewallEventInspector: View {
                 .listRowBackground(Rectangle().fill(ThemeFill.surface))
             }
             Section("Packet") {
-                property("Source", event.from)
-                property("Destination", event.to)
+                property("Source IP", event.source)
+                if !event.sourcePort.isEmpty { property("Source endpoint", event.from) }
+                property("Destination IP", event.destination)
+                if !event.destinationPort.isEmpty { property("Destination endpoint", event.to) }
                 property("Interface", event.interface)
                 property("Direction", event.direction)
                 property("Protocol", event.proto)
                 property("IP version", event.ipVersion)
                 property("Reason", event.reason)
+            }
+            Section("Investigate") {
+                if DHCPAddress(event.source) != nil {
+                    NavigationLink {
+                        DevicesView(search: event.source)
+                    } label: {
+                        Label("Find source in Devices", systemImage: "desktopcomputer")
+                    }
+                }
+                if DHCPAddress(event.destination) != nil {
+                    NavigationLink {
+                        DevicesView(search: event.destination)
+                    } label: {
+                        Label("Find destination in Devices", systemImage: "desktopcomputer")
+                    }
+                }
             }
             if event.candidate {
                 Section {
@@ -291,9 +319,7 @@ private struct FirewallEventInspector: View {
 
     @ViewBuilder private func property(_ key: String, _ value: String) -> some View {
         if !value.isEmpty {
-            LabeledContent(key) {
-                Text(value).font(.system(.subheadline, design: .monospaced)).textSelection(.enabled)
-            }
+            CopyValue(key, value: value).font(.subheadline.monospacedDigit())
         }
     }
 }

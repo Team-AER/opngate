@@ -5,6 +5,8 @@ import UniformTypeIdentifiers
 struct KeaLeasesView: View {
     @Environment(Workspace.self) private var workspace
     let source: DeviceSource
+    var pool: DHCPPool?
+    var subnetID: String?
     @State private var rows: [DeviceObservation] = []
     @State private var query = ""
     @State private var network: String?
@@ -13,18 +15,55 @@ struct KeaLeasesView: View {
     @State private var busy = false
     @State private var message: String?
 
-    private var all: [DeviceObservation] { rows }
-    private var visible: [DeviceObservation] {
-        all.filter {
-            (network == nil || $0.network == network) && (state == nil || $0.status == state)
-                && (reserved == nil || reserved == $0.reserved)
-                && DeviceGroup(primary: $0).matches(query)
+    @State private var order: LeaseOrder = .address
+    private var filtered: Bool { network != nil || reserved != nil || state != nil || !query.isEmpty }
+
+    private var all: [DeviceObservation] {
+        guard let pool else { return rows }
+        return rows.filter {
+            $0.kind != "IA_PD" && pool.contains($0.address) && ($0.subnet.isEmpty || $0.subnet == subnetID)
         }
+    }
+    private var visible: [DeviceObservation] {
+        order.ordered(
+            all.filter {
+                (network == nil || $0.network == network) && (state == nil || $0.status == state)
+                    && (reserved == nil || reserved == $0.reserved)
+                    && DeviceGroup(primary: $0).matches(query)
+            })
     }
 
     var body: some View {
+        let visible = self.visible
         List {
             if let message { Section { Label(message, systemImage: "info.circle") } }
+            Section {
+                if let pool { CopyValue("Pool", value: pool.label).font(.footnote.monospaced()) }
+                Picker("Assignment", selection: $reserved) {
+                    Text("All").tag(Bool?.none)
+                    Text("Dynamic").tag(Optional(false))
+                    Text("Reserved").tag(Optional(true))
+                }
+                .pickerStyle(.segmented)
+                Toggle(
+                    "Active only",
+                    isOn: Binding(
+                        get: { state == "Active" },
+                        set: { state = $0 ? "Active" : nil }))
+                Picker("Sort by", selection: $order) {
+                    ForEach(LeaseOrder.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                }
+                if filtered {
+                    Button("Clear filters", systemImage: "xmark.circle") {
+                        network = nil
+                        state = nil
+                        reserved = nil
+                        query = ""
+                    }
+                }
+            } header: {
+                Text([source.rawValue, network, state].compactMap { $0 }.joined(separator: " · "))
+            }
             Section {
                 if !workspace.isConnected {
                     ContentUnavailableView("Firewall disconnected", systemImage: "network.slash")
@@ -39,6 +78,7 @@ struct KeaLeasesView: View {
                     } label: {
                         DeviceRow(record: row)
                     }
+                    .deviceCommands(row)
                 }
             } header: {
                 HStack {
@@ -71,11 +111,6 @@ struct KeaLeasesView: View {
                     Picker("Lease state", selection: $state) {
                         Text("All states").tag(String?.none)
                         ForEach(Set(all.map(\.status)).sorted(), id: \.self) { Text($0).tag(Optional($0)) }
-                    }
-                    Picker("Lease assignment", selection: $reserved) {
-                        Text("All assignments").tag(Bool?.none)
-                        Text("Reserved").tag(Optional(true))
-                        Text("Dynamic").tag(Optional(false))
                     }
                     Button("Refresh", systemImage: "arrow.clockwise", action: refresh)
                 } label: {
@@ -153,6 +188,17 @@ struct KeaCollectionView: View {
                         }
                         .contentShape(Rectangle())
                     }.buttonStyle(.plain)
+                        .contextMenu {
+                            if collection == .reservation {
+                                CopyCommand("address", record.values["ip_address"].text)
+                                CopyCommand("prefix", record.values["prefix"].text)
+                                CopyCommand("MAC", record.values["hw_address"].text)
+                                CopyCommand("hostname", record.values["hostname"].text)
+                                CopyCommand("DUID", record.values["duid"].text)
+                                CopyCommand("client ID", record.values["client_id"].text)
+                            }
+                            CopyCommand("UUID", record.id)
+                        }
                 }
             }
         }
@@ -260,7 +306,7 @@ struct KeaLogsView: View {
             }
             ForEach(Array(displayed.enumerated()), id: \.offset) { _, event in
                 VStack(alignment: .leading, spacing: 5) {
-                    Text(event["message"].text).font(.subheadline).textSelection(.enabled)
+                    CopyValue("Log message", value: event["message"].text, showsLabel: false).font(.subheadline)
                     Text(
                         [event["timestamp"].text, event["process_name"].text, event["severity"].text]
                             .filter { !$0.isEmpty }.joined(separator: " · ")

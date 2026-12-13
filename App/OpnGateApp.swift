@@ -100,7 +100,17 @@ private struct RootView: View {
     @State private var paths: [Area: NavigationPath] = [:]
 
     var body: some View {
-        Group {
+        VStack(spacing: 0) {
+            if workspace.isReview {
+                HStack {
+                    Label("Offline demo", systemImage: "play.circle")
+                    Spacer()
+                    Button("Exit demo") { workspace.disconnect() }
+                        .frame(minHeight: 44).accessibilityIdentifier("exit-demo")
+                }
+                .font(.subheadline.weight(.semibold)).padding(.horizontal)
+                .background(theme.surface)
+            }
             if size == .regular {
                 NavigationSplitView {
                     List {
@@ -138,18 +148,6 @@ private struct RootView: View {
                         Tab(item.rawValue, systemImage: item.symbol, value: item) { stack(item) }
                     }
                 }
-            }
-        }
-        .safeAreaInset(edge: .top, spacing: 0) {
-            if workspace.isReview {
-                HStack {
-                    Label("Offline demo", systemImage: "play.circle")
-                    Spacer()
-                    Button("Exit demo") { workspace.disconnect() }
-                        .frame(minHeight: 44).accessibilityIdentifier("exit-demo")
-                }
-                .font(.subheadline.weight(.semibold)).padding(.horizontal)
-                .background(theme.surface)
             }
         }
         .sheet(isPresented: $profiles) { ProfilesView() }

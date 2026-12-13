@@ -26,6 +26,14 @@ Choose **System**, **Light** or **Dark** from the appearance menu at sign-in or 
 - **Administration** supports edits and apply actions for mapped resources, Kea changes, service and power controls, firmware checks and updates, package operations, local backup revision review and snapshot management.
 - **Coverage** varies by release, permissions and installed services. Some tools hand off to the appliance web admin. Those links use separate browser authentication. Legacy pages show selected fields in web sessions. VPN key and capture lists expose metadata only.
 
+### Everyday shortcuts
+
+Tap a value marked with the copy icon, or hold a device, lease or firewall event for individual copy commands. Copied values expire after two minutes on this device.
+
+Open **Devices → Kea v4** or **Kea v6** and choose a lease. **Create reservation** fills in the current client. **Edit reservation** opens the matching saved record. Review and save, then apply when ready. The new address takes effect when the client renews. **Devices → Dnsmasq** links leases to host records.
+
+See the [operator storyboard](Docs/Workflows.md) for investigation, filtering, conflict handling and verification.
+
 See [Support](SUPPORT.md), [Privacy](PRIVACY.md), the [navigation inventory](Docs/Inventory.md), [engineering notes](Docs/Engineering.md) and the [security policy](SECURITY.md).
 
 ## Build and contribute

@@ -15,6 +15,8 @@ struct HostwatchSample {
 }
 
 struct DevicesView: View {
+    @Environment(\.dynamicTypeSize) private var size
+    @State private var leaseSource: DeviceSource?
     @State private var sample: HostwatchSample?
     @Environment(Workspace.self) private var workspace
     @State private var observations: [DeviceObservation] = []
@@ -43,6 +45,32 @@ struct DevicesView: View {
         List {
             if !workspace.isConnected {
                 ContentUnavailableView("Firewall disconnected", systemImage: "network.slash")
+            }
+            if workspace.isConnected {
+                Section("DHCP leases") {
+                    let layout = size >= .xxLarge ? AnyLayout(VStackLayout()) : AnyLayout(HStackLayout())
+                    layout {
+                        ForEach([DeviceSource.kea4, .kea6, .dnsmasq]) { server in
+                            Button {
+                                leaseSource = server
+                            } label: {
+                                Text(server == .kea4 ? "Kea v4" : server == .kea6 ? "Kea v6" : "Dnsmasq")
+                                    .font(.subheadline.weight(.medium)).frame(maxWidth: .infinity, minHeight: 32)
+                            }
+                            .buttonStyle(.bordered)
+                            .accessibilityLabel(server.rawValue)
+                            .accessibilityIdentifier("leases." + server.rawValue)
+                        }
+                    }
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+                    if source != nil || network != nil {
+                        Button("Clear filters", systemImage: "xmark.circle") {
+                            source = nil
+                            network = nil
+                        }
+                    }
+                }
             }
             if let sample, sample.total > sample.rows.count, source == nil || source == .hostwatch {
                 Section {
@@ -76,6 +104,7 @@ struct DevicesView: View {
                     } label: {
                         DeviceRow(record: group.primary, corroboration: group.evidence.count)
                     }
+                    .deviceCommands(group.primary)
                 }
             } header: {
                 HStack {
@@ -92,6 +121,7 @@ struct DevicesView: View {
         .scrollContentBackground(.hidden)
         .background(ThemeFill.canvas)
         .navigationTitle("Devices")
+        .navigationDestination(item: $leaseSource) { KeaLeasesView(source: $0) }
         .searchable(text: $query, prompt: "Hostname, address, MAC or interface")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -225,6 +255,18 @@ struct DeviceRow: View {
     }
 }
 
+extension View {
+    func deviceCommands(_ record: DeviceObservation) -> some View {
+        contextMenu {
+            CopyCommand("address", record.displayAddress)
+            CopyCommand("hostname", record.hostname)
+            CopyCommand("MAC", record.mac)
+            CopyCommand("client ID", record.clientID)
+            CopyCommand("DUID", record.duid)
+        }
+    }
+}
+
 struct DeviceDetailView: View {
     @Environment(Workspace.self) private var workspace
     @Environment(\.dismiss) private var dismiss
@@ -237,7 +279,15 @@ struct DeviceDetailView: View {
     @State private var busy = false
     @State private var removed = false
 
-    private var record: DeviceObservation { group.primary }
+    @State private var current: DeviceObservation?
+    @State private var stale = false
+    @State private var saved = false
+
+    private var record: DeviceObservation { current ?? group.primary }
+    private var reservationLabel: String {
+        if !workspace.canWrite { return "View reservation" }
+        return record.reserved || saved ? "Edit reservation" : "Create reservation"
+    }
 
     var body: some View {
         List {
@@ -253,8 +303,8 @@ struct DeviceDetailView: View {
                         .filter { !$0.isEmpty }.joined(separator: " · ")
                     )
                     .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                    Text(record.displayAddress).font(.system(.title, design: .monospaced, weight: .medium))
-                        .textSelection(.enabled)
+                    CopyValue("Address", value: record.displayAddress, showsLabel: false)
+                        .font(.system(.title2, design: .monospaced, weight: .medium))
                     ViewThatFits(in: .horizontal) {
                         HStack { badges }
                         VStack(alignment: .leading) { badges }
@@ -265,75 +315,105 @@ struct DeviceDetailView: View {
                 .listRowBackground(Rectangle().fill(ThemeFill.surface))
             }
             if let message { Section { Label(message, systemImage: "info.circle") } }
-            Section("Client") {
-                if !record.hostname.isEmpty { LabeledContent("Hostname", value: record.hostname) }
-                if !record.mac.isEmpty { LabeledContent("MAC", value: record.mac).font(.subheadline.monospaced()) }
-                if !record.vendor.isEmpty { LabeledContent("Vendor", value: record.vendor) }
-                if !record.clientID.isEmpty {
-                    LabeledContent("Client ID", value: record.clientID).font(.subheadline.monospaced())
-                }
-                if !record.duid.isEmpty { LabeledContent("DUID", value: record.duid).font(.subheadline.monospaced()) }
-                if !record.iaid.isEmpty { LabeledContent("IAID", value: record.iaid).font(.subheadline.monospaced()) }
-                if !record.kind.isEmpty {
-                    LabeledContent("Lease type", value: record.kind).font(.subheadline.monospaced())
-                }
-                if let expiry = record.expiry {
-                    LabeledContent("Expires") {
-                        Text(expiry, format: .dateTime.month().day().hour().minute().second()).monospacedDigit()
+            if let family = record.source.family, !removed {
+                Section {
+                    if record.reserved || saved || (record.status == "Active" && workspace.canWrite) {
+                        Button {
+                            Task { await openReservation() }
+                        } label: {
+                            HStack {
+                                Label(reservationLabel, systemImage: workspace.canWrite ? "square.and.pencil" : "pin")
+                                    .fontWeight(.semibold)
+                                if busy {
+                                    Spacer()
+                                    ProgressView()
+                                }
+                            }
+                        }.disabled(stale).accessibilityIdentifier("lease-reservation")
+                    }
+                    NavigationLink {
+                        KeaCollectionView(family: family, collection: .reservation, refreshed: refreshAfterChange)
+                    } label: {
+                        Label("All \(family.rawValue) reservations", systemImage: "list.bullet")
+                    }
+                } footer: {
+                    if workspace.canWrite {
+                        Text("A reservation sets the address for the next renewal. The current lease stays active.")
                     }
                 }
-                if let lifetime = record.lifetime {
-                    LabeledContent("Valid lifetime", value: "\(lifetime.formatted()) s").monospacedDigit()
+            } else if record.source == .dnsmasq {
+                Section {
+                    NavigationLink {
+                        ResourceView(
+                            form: "Dnsmasq/dialogHostOverride", title: "Dnsmasq hosts",
+                            path: "/ui/dnsmasq/settings#hosts",
+                            hostLease: record)
+                    } label: {
+                        Label("Find in Dnsmasq hosts", systemImage: "magnifyingglass")
+                    }
                 }
-                if !record.lastSeen.isEmpty { LabeledContent("Last seen", value: record.lastSeen).monospacedDigit() }
             }
-            if !group.evidence.isEmpty || record.source.family != nil {
+            Section("Client") {
+                if !record.hostname.isEmpty { CopyValue("Hostname", value: record.hostname) }
+                if !record.mac.isEmpty { CopyValue("MAC", value: record.mac).font(.subheadline.monospaced()) }
+                if !record.vendor.isEmpty { CopyValue("Vendor", value: record.vendor) }
+                if !record.clientID.isEmpty {
+                    CopyValue("Client ID", value: record.clientID).font(.subheadline.monospaced())
+                }
+                if !record.duid.isEmpty { CopyValue("DUID", value: record.duid).font(.subheadline.monospaced()) }
+                if !record.iaid.isEmpty { CopyValue("IAID", value: record.iaid).font(.subheadline.monospaced()) }
+                if !record.kind.isEmpty {
+                    CopyValue("Lease type", value: record.kind).font(.subheadline.monospaced())
+                }
+                if let expiry = record.expiry {
+                    CopyValue("Expires", value: expiry.formatted(date: .abbreviated, time: .standard)).monospacedDigit()
+                }
+                if let lifetime = record.lifetime {
+                    CopyValue("Valid lifetime", value: "\(lifetime.formatted()) s").monospacedDigit()
+                }
+                if !record.lastSeen.isEmpty { CopyValue("Last seen", value: record.lastSeen).monospacedDigit() }
+            }
+            Section("Investigate") {
+                if DHCPAddress(record.address) != nil {
+                    NavigationLink {
+                        FirewallEventsView(search: record.address)
+                    } label: {
+                        Label("Firewall events", systemImage: "shield")
+                    }
+                }
+                if record.source.family != nil {
+                    NavigationLink {
+                        KeaLogsView(search: record.address)
+                    } label: {
+                        Label("Kea log", systemImage: "text.alignleft")
+                    }
+                    NavigationLink(value: "/ui/unbound/overrides") {
+                        Label("Unbound host overrides", systemImage: "globe")
+                    }
+                    NavigationLink(value: "/ui/firewall/alias") {
+                        Label("Firewall aliases", systemImage: "list.bullet.rectangle")
+                    }
+                }
+            }
+            if !group.evidence.isEmpty || record.source.isLease {
                 Section("Related evidence") {
                     ForEach(group.evidence) { evidence in
                         NavigationLink {
-                            DeviceDetailView(group: DeviceGroup(primary: evidence))
+                            DeviceDetailView(group: DeviceGroup(primary: evidence), changed: changed)
                         } label: {
                             Label(evidence.source.rawValue, systemImage: "point.3.connected.trianglepath.dotted")
                         }
                     }
-                    if record.source.family != nil {
-                        if group.evidence.isEmpty {
-                            NavigationLink {
-                                DevicesView(search: record.mac.isEmpty ? record.address : record.mac)
-                            } label: {
-                                Label("Find device observations", systemImage: "dot.radiowaves.left.and.right")
-                            }
-                        }
-                        NavigationLink {
-                            KeaLogsView(search: record.address)
-                        } label: {
-                            Label("Kea log", systemImage: "text.alignleft")
-                        }
-                        NavigationLink {
-                            FirewallEventsView(search: record.address)
-                        } label: {
-                            Label("Firewall events", systemImage: "shield")
-                        }
-                        NavigationLink(value: "/ui/unbound/overrides") {
-                            Label("Unbound host overrides", systemImage: "globe")
-                        }
-                        NavigationLink(value: "/ui/firewall/alias") {
-                            Label("Firewall aliases", systemImage: "list.bullet.rectangle")
-                        }
+                    NavigationLink {
+                        DevicesView(search: record.mac.isEmpty ? record.address : record.mac)
+                    } label: {
+                        Label("Find device observations", systemImage: "dot.radiowaves.left.and.right")
                     }
                 }
             }
-            if let family = record.source.family, workspace.canWrite, !removed {
+            if record.source.family != nil, workspace.canWrite, !removed {
                 Section {
-                    if !record.reserved && record.status == "Active" {
-                        Button {
-                            editor = KeaEditorInput(family: family, collection: .reservation, seed: record)
-                        } label: {
-                            Label("Create reservation", systemImage: "plus.circle")
-                        }
-                        .fontWeight(.semibold)
-                    }
-                    Button("Delete lease", role: .destructive) { confirmDelete = true }
+                    Button("Delete lease", role: .destructive) { confirmDelete = true }.disabled(stale)
                 }
             }
         }
@@ -342,7 +422,17 @@ struct DeviceDetailView: View {
         .navigationTitle(record.hostname.isEmpty ? "Device details" : record.hostname)
         .navigationBarTitleDisplayMode(.inline)
         .disabled(busy)
-        .sheet(item: $editor) { input in NavigationStack { KeaEditor(input: input, refreshed: changed) } }
+        .sheet(item: $editor) { input in
+            NavigationStack {
+                KeaEditor(
+                    input: input,
+                    refreshed: {
+                        saved = true
+                        refreshAfterChange()
+                    })
+            }
+        }
+        .refreshable { await reload() }
         .confirmationDialog("Delete this lease?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Delete lease", role: .destructive) { Task { await deleteLease() } }
         } message: {
@@ -358,6 +448,45 @@ struct DeviceDetailView: View {
         DeviceBadge(record.source.rawValue)
         if record.source.isLease {
             DeviceBadge(record.reserved ? "Reserved" : record.kind == "IA_PD" ? "Delegated" : "Dynamic")
+        }
+    }
+
+    private func openReservation() async {
+        guard !busy, !stale, !removed else { return }
+        busy = true
+        message = nil
+        defer { busy = false }
+        do {
+            editor = try await KeaReservation.editor(for: record, workspace: workspace)
+        } catch { message = friendly(error) }
+    }
+
+    private func refreshAfterChange() {
+        changed()
+        Task { await reload() }
+    }
+
+    private func reload() async {
+        guard !busy, !removed, record.source.family != nil else { return }
+        busy = true
+        defer { busy = false }
+        do {
+            let rows = try await KeaRead.grid(record.source.path, workspace: workspace)
+            let matches = DeviceObservation.decode(rows, source: record.source).filter {
+                $0.address == record.address && $0.leaseIdentity == record.leaseIdentity
+                    && $0.subnet == record.subnet && $0.kind == record.kind && $0.prefixLength == record.prefixLength
+            }
+            guard matches.count == 1, let match = matches.first else {
+                stale = true
+                message = "This lease has changed. Return to the list and refresh to locate the client."
+                return
+            }
+            stale = false
+            current = match
+            message = nil
+        } catch {
+            stale = true
+            message = friendly(error)
         }
     }
 
