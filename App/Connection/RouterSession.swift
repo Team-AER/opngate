@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 import OpnGateKit
 import Security
@@ -73,9 +72,7 @@ private final class RouterPolicy: NSObject, URLSessionTaskDelegate {
             completionHandler(.performDefaultHandling, nil)
             return
         }
-        guard let chain = SecTrustCopyCertificateChain(trust) as? [SecCertificate], let leaf = chain.first,
-            Data(SHA256.hash(data: SecCertificateCopyData(leaf) as Data)) == expected
-        else {
+        guard CertificateFingerprint(trust: trust)?.digest == expected else {
             completionHandler(.cancelAuthenticationChallenge, nil)
             return
         }
