@@ -35,6 +35,7 @@ struct SignInView: View {
     @State private var restoring = false
     @State private var customPin = ""
     @State private var useCustomPin = false
+    @State private var lookup: FingerprintRequest?
     private let vault = WebVault()
     @State private var approved = false
     @State private var busy = false
@@ -113,15 +114,26 @@ struct SignInView: View {
                         }
                         if client == nil && !busy && (target == nil || pinned?.expiry.isEmpty != false) {
                             DisclosureGroup("Custom certificate") {
-                                Toggle("Use a verified SHA-256 pin", isOn: $useCustomPin)
-                                if useCustomPin {
-                                    TextField("SHA-256 fingerprint", text: $customPin, axis: .vertical).font(
-                                        .footnote.monospaced()
-                                    )
-                                    .textInputAutocapitalization(.never).autocorrectionDisabled()
-                                    Text(
-                                        "Only use a fingerprint obtained from a trusted source. The exact certificate replaces normal certificate checks for this firewall."
-                                    ).font(.footnote)
+                                VStack(alignment: .leading, spacing: 10) {
+                                    Button("Get fingerprint", systemImage: "doc.text.magnifyingglass") {
+                                        focus = nil
+                                        problem = nil
+                                        do {
+                                            lookup = FingerprintRequest(origin: try HTTPSOrigin(address))
+                                        } catch { problem = error.localizedDescription }
+                                    }
+                                    .frame(minHeight: 44)
+                                    .disabled(address.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                                    Toggle("Use a SHA-256 pin", isOn: $useCustomPin)
+                                    if useCustomPin {
+                                        TextField("SHA-256 fingerprint", text: $customPin, axis: .vertical)
+                                            .accessibilityIdentifier("certificate-pin")
+                                            .font(.footnote.monospaced())
+                                            .textInputAutocapitalization(.never).autocorrectionDisabled()
+                                            .padding(12).background(ThemeFill.canvas, in: .rect(cornerRadius: 12))
+                                        Text("Compare the fingerprint with a trusted copy. This pin replaces normal certificate checks for this firewall.")
+                                            .font(.footnote).foregroundStyle(.secondary)
+                                    }
                                 }
                             }.font(.subheadline)
                         }
@@ -237,10 +249,19 @@ struct SignInView: View {
                     }
                 }
         }
+        .sheet(item: $lookup) { request in
+            FingerprintView(origin: request.origin) { value in
+                guard !busy, client == nil, (try? HTTPSOrigin(address)) == request.origin else { return }
+                approved = false
+                customPin = value
+                useCustomPin = true
+            }
+        }
         .sheet(isPresented: $profiles) { ProfilesView() }
         .onChange(of: profiles) { _, showing in if !showing { reloadLogins() } }
         .onChange(of: phase, initial: true) { _, next in
             if next == .background {
+                lookup = nil
                 clear()
                 attemptedRestore = false
             }
@@ -323,7 +344,7 @@ struct SignInView: View {
         focus = nil
         let expected = pinned?.pin
         guard pinned == nil || expected?.count == 32 else {
-            problem = WebLoginError.mismatch.localizedDescription
+            problem = "Get the fingerprint or enter a SHA-256 fingerprint with 64 hexadecimal digits."
             return
         }
         busy = true

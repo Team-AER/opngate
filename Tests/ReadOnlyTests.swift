@@ -79,6 +79,26 @@ import XCTest
         } catch WebLoginError.mismatch {}
         await client.invalidate()
     }
+    func testInspectedDigestMatchesPinEncoding() {
+        let fingerprint = CertificateFingerprint(der: Data("abc".utf8))
+        XCTAssertEqual(
+            fingerprint.formatted,
+            "BA:78:16:BF:8F:01:CF:EA:41:41:40:DE:5D:AE:22:23:B0:03:61:A3:96:17:7A:9C:B4:10:FF:61:F2:00:15:AD")
+        let pin = LocalRouter(address: "router.invalid:8443", fingerprint: fingerprint.formatted, expiry: "").pin
+        XCTAssertEqual(pin, fingerprint.digest)
+        XCTAssertNotEqual(pin, CertificateFingerprint(der: Data("abcd".utf8)).digest)
+    }
+
+    func testCancelledCertificateLookupStopsBeforeConnecting() async throws {
+        let origin = try HTTPSOrigin("router.invalid:8443")
+        let task = Task { @MainActor in try await CertificateFingerprint.fetch(from: origin) }
+        task.cancel()
+        do {
+            _ = try await task.value
+            XCTFail("Cancelled lookup returned a certificate")
+        } catch is CancellationError {}
+    }
+
     func testPinParsing() {
         let digest = Array(repeating: "af", count: 32).joined(separator: ":")
         XCTAssertEqual(

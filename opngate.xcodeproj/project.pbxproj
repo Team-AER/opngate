@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		074BE6E26F3EE83903183777 /* OPNsense-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = D05CA80D4EDA2CCC43B6DB8A /* OPNsense-LICENSE.txt */; };
 		09034466CFB88C1CAD041CF5 /* Appearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72678FA2502B9DB58E6DEFB0 /* Appearance.swift */; };
+		11F045A75F4AA76FA257071A /* CertificateFingerprint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 229D7F4EE40BB272A4A6FC34 /* CertificateFingerprint.swift */; };
 		175B47CC9868EF36C53CC6BF /* Supporter.storekit in Resources */ = {isa = PBXBuildFile; fileRef = 901DF6C150A54952A21CDFF4 /* Supporter.storekit */; };
 		193590D68893167D1405EA86 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F687A7AFBF5B4F9379833378 /* HomeView.swift */; };
 		1B41F05A22AB6437A39DCABA /* FirmwareModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 284D6CD086485D6BD52BF519 /* FirmwareModel.swift */; };
@@ -59,6 +60,7 @@
 		C4C1290CE243FA5A3A0B30D5 /* KeaCSV.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFD58D69FAB010CBDE350FBA /* KeaCSV.swift */; };
 		C5851D0C80752C2893BA7016 /* Workspace.swift in Sources */ = {isa = PBXBuildFile; fileRef = FABD3F000E53051A477A6BE9 /* Workspace.swift */; };
 		C98A3E48B74623B4B77949E6 /* AdminFlows.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D5B36D09442345853130703 /* AdminFlows.swift */; };
+		CF763DFBED0CDA9D95C068F5 /* FingerprintView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC988DB290807231A1BAE669 /* FingerprintView.swift */; };
 		EA02DBD23B4857AADFB5C51C /* Resource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 162D17659102EB41E0B8A634 /* Resource.swift */; };
 		EE0A6A0A6E0E9735633F8819 /* DeviceData.swift in Sources */ = {isa = PBXBuildFile; fileRef = E36AA740A9BD4E1713E3DEA0 /* DeviceData.swift */; };
 		EFB24CDA854DDDDCCB1229C7 /* KeaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D49565303072290E7E692DCD /* KeaView.swift */; };
@@ -98,6 +100,7 @@
 		1C4702C94A42E6A03E9F65B3 /* opngate.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = opngate.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		1D118A14FC0AAF72B40939AA /* ReviewRouterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewRouterTests.swift; sourceTree = "<group>"; };
 		1E7B5E6B2065EE094CBCA363 /* opngateTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = opngateTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		229D7F4EE40BB272A4A6FC34 /* CertificateFingerprint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CertificateFingerprint.swift; sourceTree = "<group>"; };
 		284D6CD086485D6BD52BF519 /* FirmwareModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirmwareModel.swift; sourceTree = "<group>"; };
 		2A89C6E905045208138313D3 /* SignInView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInView.swift; sourceTree = "<group>"; };
 		2AAF630FE6454F783D9DC896 /* FirmwareTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirmwareTypes.swift; sourceTree = "<group>"; };
@@ -141,6 +144,7 @@
 		DE1C1578BDD6558ABAE40797 /* ResilienceAudit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResilienceAudit.swift; sourceTree = "<group>"; };
 		E36AA740A9BD4E1713E3DEA0 /* DeviceData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceData.swift; sourceTree = "<group>"; };
 		E48A983255A179A6E1275CF5 /* SupporterStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupporterStore.swift; sourceTree = "<group>"; };
+		EC988DB290807231A1BAE669 /* FingerprintView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FingerprintView.swift; sourceTree = "<group>"; };
 		ECE5E2EABE762A5CF7C0782C /* DevicesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DevicesTests.swift; sourceTree = "<group>"; };
 		ED7D40EBEE3FDB8673DEC32D /* ServicesRuntime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServicesRuntime.swift; sourceTree = "<group>"; };
 		F2E0B68E65CFC10F5434BC54 /* AdminCatalog.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = AdminCatalog.json; sourceTree = "<group>"; };
@@ -312,6 +316,8 @@
 		BFCFD9882FB65C1218D578B6 /* Connection */ = {
 			isa = PBXGroup;
 			children = (
+				229D7F4EE40BB272A4A6FC34 /* CertificateFingerprint.swift */,
+				EC988DB290807231A1BAE669 /* FingerprintView.swift */,
 				C6AE786D79CD462C7C6CE666 /* HTTPSClient.swift */,
 				4C8E435EE41A20D88A397B54 /* LocalDiscovery.swift */,
 				52031255B0D9356554E26C3E /* ProfileStore.swift */,
@@ -519,8 +525,10 @@
 				09034466CFB88C1CAD041CF5 /* Appearance.swift in Sources */,
 				1F185CCE3D58AAC880A4BD7F /* BackupHistory.swift in Sources */,
 				AE9DBE5C29357905990124CE /* Catalog.swift in Sources */,
+				11F045A75F4AA76FA257071A /* CertificateFingerprint.swift in Sources */,
 				EE0A6A0A6E0E9735633F8819 /* DeviceData.swift in Sources */,
 				37893BC003E5D9951EC61606 /* DevicesView.swift in Sources */,
+				CF763DFBED0CDA9D95C068F5 /* FingerprintView.swift in Sources */,
 				7C91A30F872FE29F673EB399 /* FirewallEvents.swift in Sources */,
 				1B41F05A22AB6437A39DCABA /* FirmwareModel.swift in Sources */,
 				B834E0D4110D56E16CA1772D /* FirmwareTypes.swift in Sources */,
@@ -708,7 +716,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 8;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -777,7 +785,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 8;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;

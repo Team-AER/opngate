@@ -23,6 +23,19 @@ final class AdminFlows: XCTestCase {
             XCTAssertFalse(app.secureTextFields.firstMatch.exists)
         }
     }
+    func testFingerprintRejectsNonHTTPSAddress() {
+        let host = app.textFields.firstMatch
+        host.tap()
+        host.typeText("http://lab.invalid")
+        app.buttons["Custom certificate"].firstMatch.tap()
+        app.buttons["Get fingerprint"].tap()
+        let error = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Enter an HTTPS host")).firstMatch
+        XCTAssertTrue(error.waitForExistence(timeout: 4))
+        XCTAssertFalse(app.buttons["Use fingerprint"].exists)
+        XCTAssertFalse(app.textFields["certificate-pin"].exists)
+        XCTAssertFalse(app.secureTextFields.firstMatch.exists)
+    }
+
     func testDisconnectedLaunch() {
         XCTAssertFalse(app.buttons["Verify HTTPS"].isEnabled)
         XCTAssertFalse(app.navigationBars["Dashboard"].exists)
