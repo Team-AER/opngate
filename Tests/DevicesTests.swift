@@ -1,5 +1,6 @@
 import Foundation
 import OpnGateKit
+import UIKit
 import XCTest
 
 @testable import opngate
@@ -136,5 +137,151 @@ final class DevicesTests: XCTestCase {
         XCTAssertTrue(event.matches("block igc1 443"))
         XCTAssertFalse(event.candidate)
         XCTAssertThrowsError(try FirewallLogEvent.parse(["error": "unavailable"]))
+    }
+}
+
+private actor ReservationFixture: FixtureTransport {
+    let rows: [JSON]
+    init(_ rows: [JSON]) { self.rows = rows }
+    func invalidate() {}
+    func request(_ path: String, body: JSON?) async throws -> JSON {
+        switch path {
+        case "kea/dhcpv4/search_subnet":
+            return ["rows": [["uuid": "lan", "subnet": "192.0.2.0/24"]]]
+        case "kea/dhcpv4/search_reservation":
+            return ["rows": .array(rows)]
+        default:
+            guard let row = rows.first(where: { path == "kea/dhcpv4/get_reservation/" + $0["uuid"].text }) else {
+                throw OperationError.invalid
+            }
+            return ["reservation": row]
+        }
+    }
+}
+
+extension DevicesTests {
+    func testReservationChoosesOneIdentifierPerFamily() throws {
+        let scopes: [JSON] = [["uuid": "lan", "subnet": "192.0.2.0/24"]]
+        let lease: JSON = [
+            "address": "192.0.2.12", "subnet_uuid": "lan", "hwaddr": "00:aa:bb:cc:dd:ee",
+            "client_id": "ff:aa", "duid": "01:ff",
+        ]
+        let v4 = try KeaReservation.prefill(XCTUnwrap(DeviceObservation(lease, source: .kea4)), subnets: scopes)
+        XCTAssertEqual(v4["hw_address"], lease["hwaddr"].text)
+        XCTAssertNil(v4["client_id"])
+        let v6 = try KeaReservation.prefill(XCTUnwrap(DeviceObservation(lease, source: .kea6)), subnets: scopes)
+        XCTAssertNil(v6["hw_address"])
+        XCTAssertEqual(v6["duid"], "01:ff")
+        XCTAssertThrowsError(
+            try KeaReservation.validate(
+                ["hw_address": "00:aa:bb:cc:dd:ee", "client_id": "ff:aa", "subnet": "lan"],
+                family: .v4, records: [], subnets: scopes, recordID: nil))
+    }
+
+    func testLeaseOccupancyAndStaleSelection() throws {
+        let first: JSON = ["address": "192.0.2.21", "state": 0, "hwaddr": "02:aa:bb:cc:dd:ff"]
+        let second: JSON = ["address": "192.0.2.22", "state": 0, "hwaddr": "02:aa:bb:cc:dd:fe"]
+        let leases = DeviceObservation.decode([first, second], source: .kea4)
+        var draft: JSON = ["ip_address": "192.0.2.21", "hw_address": "02-AA-BB-CC-DD-FF"]
+        XCTAssertNoThrow(try KeaReservation.checkOccupancy(draft, leases: leases, seed: leases[0]))
+        draft["ip_address"] = "192.0.2.22"
+        XCTAssertThrowsError(try KeaReservation.checkOccupancy(draft, leases: leases, seed: leases[0]))
+        draft["ip_address"] = "192.0.2.23"
+        XCTAssertNoThrow(try KeaReservation.checkOccupancy(draft, leases: leases, seed: leases[0]))
+        XCTAssertThrowsError(try KeaReservation.checkOccupancy(draft, leases: [leases[1]], seed: leases[0]))
+    }
+
+    func testIPv6PrefixConflictAndScope() throws {
+        let scopes: [JSON] = [["uuid": "lan", "subnet": "2001:db8::/32"]]
+        var draft: JSON = ["subnet": "lan", "prefix": "2001:db8:2::/48", "duid": "01:ab"]
+        let leases = DeviceObservation.decode(
+            [
+                ["address": "2001:db8:2:3::", "type": "IA_PD", "prefix_len": 64, "state": 0, "duid": "01:aa"]
+            ], source: .kea6)
+        XCTAssertThrowsError(try KeaReservation.checkOccupancy(draft, leases: leases, seed: nil))
+        XCTAssertNoThrow(try KeaReservation.validate(draft, family: .v6, records: [], subnets: scopes, recordID: nil))
+        draft["prefix"] = "2001:db9::/48"
+        XCTAssertThrowsError(
+            try KeaReservation.validate(draft, family: .v6, records: [], subnets: scopes, recordID: nil))
+    }
+
+    func testNumericOrderingAndUnknownExpiration() {
+        let rows = DeviceObservation.decode(
+            [
+                ["address": "192.0.2.10", "expire": 200],
+                ["address": "192.0.2.2"],
+                ["address": "192.0.2.40", "expire": 100],
+            ], source: .kea4)
+        XCTAssertEqual(LeaseOrder.address.ordered(rows), [rows[1], rows[0], rows[2]])
+        XCTAssertEqual(LeaseOrder.expiry.ordered(rows), [rows[2], rows[0], rows[1]])
+    }
+
+    @MainActor func testFindReservationByScopeAndClientEvenAfterAddressChange() async throws {
+        let workspace = Workspace(file: URL.temporaryDirectory.appending(path: UUID().uuidString))
+        let profile = Profile(
+            name: "Lab", origin: URL(string: "https://lab.invalid")!, environment: "Fixture", allowsChanges: true)
+        let lease = try XCTUnwrap(
+            DeviceObservation(
+                ["address": "192.0.2.21", "subnet_uuid": "lan", "hwaddr": "02:aa:bb:cc:dd:ff", "state": 0],
+                source: .kea4))
+        let row: JSON = [
+            "uuid": .string(UUID().uuidString), "hw_address": "02-AA-BB-CC-DD-FF",
+            "subnet": ["lan": ["selected": "1"]], "ip_address": "192.0.2.92",
+        ]
+        var other = row
+        other["uuid"] = .string(UUID().uuidString)
+        other["subnet"] = "guest"
+        workspace.select(profile, transport: ReservationFixture([other, row]))
+        let edit = try await KeaReservation.editor(for: lease, workspace: workspace)
+        XCTAssertEqual(edit.recordID, row["uuid"].text)
+        workspace.select(profile, transport: ReservationFixture([other]))
+        let create = try await KeaReservation.editor(for: lease, workspace: workspace)
+        XCTAssertNil(create.recordID)
+        other["subnet"] = "lan"
+        workspace.select(profile, transport: ReservationFixture([row, other]))
+        do {
+            _ = try await KeaReservation.editor(for: lease, workspace: workspace)
+            XCTFail("Ambiguous reservations must not be selected")
+        } catch DHCPFailure.invalid {}
+        XCTAssertTrue(workspace.receipts.isEmpty)
+    }
+}
+
+extension DevicesTests {
+    @MainActor func testClipboardContainsOnlyTheUnformattedValue() {
+        let board = UIPasteboard.withUniqueName()
+        defer { UIPasteboard.remove(withName: board.name) }
+        for text in ["192.0.2.21", "02:42:ac:11:00:40", "[2001:db8::7]:443", "2001:db8::/56"] {
+            LocalClipboard.copy(text, label: "Fixture", into: board)
+            XCTAssertEqual(board.string, text)
+            XCTAssertEqual(board.numberOfItems, 1)
+        }
+    }
+
+    func testDnsmasqDraftUsesOnlyTheSelectedClient() throws {
+        let lease = try XCTUnwrap(
+            DeviceObservation(
+                [
+                    "address": "192.0.2.2", "hostname": "client.studio.invalid",
+                    "hwaddr": "02:aa:bb:cc:dd:ee", "client_id": "01:ff",
+                ], source: .dnsmasq))
+        XCTAssertEqual(
+            lease.hostDraft,
+            [
+                "host.ip": "192.0.2.2", "host.host": "client", "host.domain": "studio.invalid",
+                "host.hwaddr": "02:aa:bb:cc:dd:ee",
+            ])
+    }
+
+    func testInvestigationMatchesWholeIPIncludingIPv6Aliases() throws {
+        let event = try XCTUnwrap(
+            FirewallLogEvent([
+                "__digest__": "fixture", "action": "pass", "src": "192.0.2.21", "dst": "2001:db8::2",
+            ]))
+        XCTAssertFalse(event.matches("192.0.2.2"))
+        XCTAssertTrue(event.matches("pass 2001:0db8:0:0:0:0:0:2"))
+        let lease = try XCTUnwrap(DeviceObservation(["address": "192.0.2.21"], source: .kea4))
+        XCTAssertFalse(DeviceGroup(primary: lease).matches("192.0.2.2"))
+        XCTAssertTrue(DeviceGroup(primary: lease).matches("192.0.2.21"))
     }
 }

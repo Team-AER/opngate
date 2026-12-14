@@ -266,8 +266,8 @@ struct RecordView: View {
         ConsoleList {
             if let label { Text(label).font(.headline).textSelection(.enabled) }
             if named.isEmpty, data.list.isEmpty {
-                Text(data.text.isEmpty ? "No values reported" : data.text)
-                    .foregroundStyle(.secondary).textSelection(.enabled)
+                if data.text.isEmpty { Text("No values reported").foregroundStyle(.secondary) }
+                else { CopyValue("Value", value: data.text, showsLabel: false) }
             }
             ForEach(Array(named.enumerated()), id: \.offset) { _, row in DiagnosticRecordRow(record: row) }
             ForEach(Array(data.list.enumerated()), id: \.offset) { index, value in
@@ -293,10 +293,9 @@ private struct DiagnosticRecordRow: View {
                 RecordLabel(row: record.value, label: record.label)
             }
         } else if let label = record.label {
-            LabeledContent(label, value: record.value.text.isEmpty ? "Unavailable" : record.value.text)
-                .monospacedDigit().textSelection(.enabled)
+            CopyValue(label, value: record.value.text.isEmpty ? "Unavailable" : record.value.text).monospacedDigit()
         } else if !record.value.text.isEmpty {
-            Text(record.value.text).monospacedDigit().textSelection(.enabled)
+            CopyValue("Value", value: record.value.text, showsLabel: false).monospacedDigit()
         }
     }
 }

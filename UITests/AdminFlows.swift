@@ -29,7 +29,8 @@ final class AdminFlows: XCTestCase {
         host.typeText("http://lab.invalid")
         app.buttons["Custom certificate"].firstMatch.tap()
         app.buttons["Get fingerprint"].tap()
-        let error = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Enter an HTTPS host")).firstMatch
+        let error = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Enter an HTTPS host"))
+            .firstMatch
         XCTAssertTrue(error.waitForExistence(timeout: 4))
         XCTAssertFalse(app.buttons["Use fingerprint"].exists)
         XCTAssertFalse(app.textFields["certificate-pin"].exists)
@@ -66,5 +67,73 @@ final class AdminFlows: XCTestCase {
         XCTAssertFalse(app.buttons["Enable Changes"].exists)
         app.buttons["Done"].tap()
         XCTAssertTrue(app.buttons["Verify HTTPS"].waitForExistence(timeout: 5))
+    }
+}
+
+extension AdminFlows {
+    private func openDevices() {
+        app.buttons["explore-demo"].tap()
+        app.buttons["Enter demo"].tap()
+        XCTAssertTrue(app.navigationBars["Dashboard"].waitForExistence(timeout: 10))
+        let devices = app.buttons["Devices"].firstMatch
+        if !devices.isHittable && app.buttons["Show Sidebar"].firstMatch.exists {
+            app.buttons["Show Sidebar"].firstMatch.tap()
+        }
+        XCTAssertTrue(devices.waitForExistence(timeout: 5))
+        devices.tap()
+        XCTAssertTrue(app.buttons["leases.Kea DHCPv4"].waitForExistence(timeout: 5))
+    }
+
+    private func capture(_ name: String) {
+        let image = XCTAttachment(screenshot: app.screenshot())
+        image.name = name
+        image.lifetime = .keepAlways
+        add(image)
+    }
+
+    func testLeaseFiltersCopyAndReservation() {
+        openDevices()
+        app.buttons["leases.Kea DHCPv4"].tap()
+        XCTAssertTrue(app.navigationBars["Leases"].waitForExistence(timeout: 6))
+        app.segmentedControls.buttons["Reserved"].tap()
+        let nas = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "atlas-nas")).firstMatch
+        XCTAssertTrue(nas.waitForExistence(timeout: 5))
+        capture("Leases")
+        nas.tap()
+        let copy = app.buttons["copy.Address"].firstMatch
+        XCTAssertTrue(copy.waitForExistence(timeout: 5))
+        XCTAssertEqual(copy.value as? String, "192.0.2.21")
+        copy.tap()
+        XCTAssertEqual(copy.value as? String, "Copied")
+        XCTAssertTrue(app.buttons["copy.MAC"].exists)
+        capture("Client")
+        app.buttons["lease-reservation"].tap()
+        XCTAssertTrue(app.navigationBars["Reservation"].waitForExistence(timeout: 6))
+        XCTAssertTrue(app.buttons["copy.IP address"].waitForExistence(timeout: 4))
+        XCTAssertFalse(app.buttons["Review"].exists)
+        capture("Reservation")
+        app.buttons["Done"].firstMatch.tap()
+        XCTAssertFalse(app.buttons["Delete lease"].exists)
+    }
+
+    func testEventToDeviceLookup() {
+        openDevices()
+        let nas = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "atlas-nas")).firstMatch
+        XCTAssertTrue(nas.waitForExistence(timeout: 5))
+        nas.tap()
+        let events = app.buttons["Firewall events"].firstMatch
+        if !events.isHittable { app.swipeUp() }
+        events.tap()
+        let packet = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Studio web access")).firstMatch
+        XCTAssertTrue(packet.waitForExistence(timeout: 6))
+        packet.tap()
+        let source = app.buttons["copy.Source IP"].firstMatch
+        XCTAssertTrue(source.waitForExistence(timeout: 6))
+        XCTAssertEqual(source.value as? String, "192.0.2.21")
+        capture("Packet")
+        let find = app.buttons["Find source in Devices"].firstMatch
+        if !find.isHittable { app.swipeUp() }
+        find.tap()
+        XCTAssertTrue(nas.waitForExistence(timeout: 6))
     }
 }

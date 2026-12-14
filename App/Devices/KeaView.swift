@@ -51,10 +51,16 @@ struct KeaView: View {
                     let metrics =
                         type >= .xxLarge ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
                     metrics {
-                        metric("Leases", leases?.count)
-                        metric("Reserved", reservations?.count)
-                        metric("Subnets", subnets?.count)
-                    }
+                        NavigationLink {
+                            KeaLeasesView(source: source)
+                        } label: { metric("Leases", leases?.count) }
+                        NavigationLink {
+                            KeaCollectionView(family: family, collection: .reservation, refreshed: refresh)
+                        } label: { metric("Reserved", reservations?.count) }
+                        NavigationLink {
+                            KeaCollectionView(family: family, collection: .subnet, refreshed: refresh)
+                        } label: { metric("Subnets", subnets?.count) }
+                    }.buttonStyle(.plain)
                     if busy { ProgressView().accessibilityLabel("Reading Kea") }
                     if manual {
                         Label("Manual configuration governs the running file.", systemImage: "doc.plaintext")
@@ -67,7 +73,7 @@ struct KeaView: View {
                             Text("Active leases").font(.caption).foregroundStyle(Color.bwMuted)
                         }
                         ForEach(scopes.compactMap(KeaRecord.init)) {
-                            KeaPoolCard(scope: $0.values, observations: leases)
+                            KeaPoolCard(scope: $0.values, observations: leases, source: source)
                         }
                     }
                 }
@@ -222,6 +228,7 @@ struct KeaView: View {
 private struct KeaPoolCard: View {
     let scope: JSON
     let observations: [DeviceObservation]?
+    let source: DeviceSource
 
     var body: some View {
         let pools = DHCPPool.parse(scope["pools"].text)
@@ -241,17 +248,23 @@ private struct KeaPoolCard: View {
                 }
                 let active = leases.map { Set($0.map(\.address)).count }
                 let reserved = leases.map { Set($0.filter(\.reserved).map(\.address)).count }
-                HStack(alignment: .firstTextBaseline) {
-                    Text(pool.label).font(.system(.caption2, design: .monospaced))
-                    Spacer()
-                    if let active {
-                        Text(
-                            pool.capacity.map { "\(active.formatted()) / \($0.formatted())" }
-                                ?? "\(active.formatted()) active"
-                        )
-                        .font(.caption2.monospacedDigit()).foregroundStyle(Color.bwMuted)
-                    }
-                }
+                NavigationLink {
+                    KeaLeasesView(source: source, pool: pool, subnetID: scope["uuid"].text)
+                } label: {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(pool.label).font(.system(.caption2, design: .monospaced))
+                        Spacer()
+                        if let active {
+                            Text(
+                                pool.capacity.map { "\(active.formatted()) / \($0.formatted())" }
+                                    ?? "\(active.formatted()) active"
+                            )
+                            .font(.caption2.monospacedDigit()).foregroundStyle(Color.bwMuted)
+                        }
+                        Image(systemName: "chevron.right").font(.caption2).foregroundStyle(.secondary)
+                    }.frame(minHeight: 44).contentShape(Rectangle())
+                }.buttonStyle(.plain)
+                .contextMenu { CopyCommand("pool range", pool.label) }
                 if let active, let reserved, let capacity = pool.capacity, capacity > 0 {
                     GeometryReader { proxy in
                         HStack(spacing: 0) {

@@ -211,7 +211,7 @@ struct LegacyView: View {
     }
     @ViewBuilder private func facts(_ values: [LegacyFact]) -> some View {
         ForEach(values.indices, id: \.self) { index in
-            LabeledContent(values[index].label, value: values[index].value).textSelection(.enabled)
+            CopyValue(values[index].label, value: values[index].value)
         }
     }
     private func refresh() async {

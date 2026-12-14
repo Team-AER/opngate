@@ -94,7 +94,7 @@ struct InventoryView: View {
             ForEach(records.indices, id: \.self) { i in
                 Section {
                     ForEach(records[i], id: \.name) { fact in
-                        LabeledContent(fact.name, value: fact.value).textSelection(.enabled)
+                        CopyValue(fact.name, value: fact.value)
                     }
                 }
             }

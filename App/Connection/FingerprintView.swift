@@ -41,7 +41,7 @@ struct FingerprintView: View {
                                 copied ? "Copied" : "Copy fingerprint",
                                 systemImage: copied ? "checkmark" : "doc.on.doc"
                             ) {
-                                UIPasteboard.general.string = fingerprint.formatted
+                                LocalClipboard.copy(fingerprint.formatted, label: "Fingerprint")
                                 copied = true
                             }.frame(minHeight: 44)
                         } else if let problem {

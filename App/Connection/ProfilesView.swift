@@ -304,7 +304,7 @@ private struct SavedProfileView: View {
                 LabeledContent("Environment", value: record.profile.environment)
                 VStack(alignment: .leading, spacing: 6) {
                     Text("HTTPS address").font(.subheadline)
-                    Text(record.profile.origin.absoluteString).font(.footnote.monospaced()).textSelection(.enabled)
+                    CopyValue("Server URL", value: record.profile.origin.absoluteString, showsLabel: false).font(.footnote.monospaced())
                 }
                 if let identity { IdentitySummary(identity: identity) }
                 Button("Test Connection") { connect(select: false) }

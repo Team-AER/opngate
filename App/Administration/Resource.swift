@@ -5,9 +5,10 @@ struct ResourceView: View {
     let form: String
     let title: String
     let path: String
+    var hostLease: DeviceObservation?
     var body: some View {
         if let api = FormAPI.lookup(form) {
-            ResourceList(form: form, title: title, path: path, api: api)
+            ResourceList(form: form, title: title, path: path, api: api, hostLease: hostLease)
         }
     }
 }
@@ -15,6 +16,7 @@ struct ResourceView: View {
 private struct EditTarget: Identifiable {
     let id = UUID()
     let record: String?
+    var lease: DeviceObservation?
 }
 
 private struct ResourceList: View {
@@ -31,8 +33,20 @@ private struct ResourceList: View {
     @State private var loading = true
     @State private var page = 1
     @State private var total = 0
-    @State private var query = ""
-    @State private var filter = ""
+    let hostLease: DeviceObservation?
+    init(form: String, title: String, path: String, api: FormAPI, hostLease: DeviceObservation?) {
+        self.hostLease = hostLease
+        let search = hostLease?.hostSearch ?? ""
+        self.form = form
+        self.title = title
+        self.path = path
+        self.api = api
+        _query = State(initialValue: search)
+        _filter = State(initialValue: search)
+    }
+
+    @State private var query: String
+    @State private var filter: String
     @State private var applying = false
     @State private var refreshID = UUID()
     var editable: Bool { session.canWrite && api.writable }
@@ -64,6 +78,13 @@ private struct ResourceList: View {
                         Text(errorText).foregroundStyle(.secondary)
                     } else if records.isEmpty {
                         ContentUnavailableView("No records", systemImage: "tray")
+                        if editable, let hostLease, !hostLease.reserved, !hostLease.hostSearch.isEmpty,
+                            query == hostLease.hostSearch, hostLease.status != "Expired"
+                        {
+                            Button("Add host from lease", systemImage: "plus.circle") {
+                                target = EditTarget(record: nil, lease: hostLease)
+                            }
+                        }
                     } else {
                         ForEach(Array(records.enumerated()), id: \.offset) { _, row in
                             let uuid = row["uuid"].text
@@ -124,7 +145,7 @@ private struct ResourceList: View {
             .refreshable { refreshID = UUID() }
             .sheet(item: $target) { item in
                 NavigationStack {
-                    RecordEditor(form: form, title: title, api: api, record: item.record) { message in
+                    RecordEditor(form: form, title: title, api: api, record: item.record, lease: item.lease) { message in
                         status = message
                         refreshID = UUID()
                     }
@@ -177,6 +198,7 @@ private struct RecordEditor: View {
     let title: String
     let api: FormAPI
     let record: String?
+    let lease: DeviceObservation?
     let completion: (String) -> Void
     @Environment(Workspace.self) private var session
     @Environment(\.dismiss) private var dismiss
@@ -234,7 +256,17 @@ private struct RecordEditor: View {
                 } else {
                     Section {
                         ForEach(Array(fields.enumerated()), id: \.offset) { _, field in
-                            control(field).disabled(!canEdit || field.kind == "info")
+                            if !canEdit || field.kind == "info" {
+                                let raw = plan.value(field.key)
+                                let options = plan.original.nested(field.key).fields
+                                let value = options.isEmpty ? raw : raw.split(separator: ",").map { item in
+                                    options[String(item)]?["value"].text ?? String(item)
+                                }.joined(separator: ", ")
+                                if !value.isEmpty { CopyValue(field.label, value: value) }
+                                else { LabeledContent(field.label, value: "Empty") }
+                            } else {
+                                control(field)
+                            }
                         }
                     } footer: {
                         Text("Only supported, non-secret fields are shown. Use the web admin for additional options.")
@@ -330,6 +362,14 @@ private struct RecordEditor: View {
                 plan.original = try await session.read(api.route("get", id: record))
             }
             guard !fields.isEmpty else { throw OperationError.invalid }
+            if let lease {
+                guard form == "Dnsmasq/dialogHostOverride", record == nil, lease.source == .dnsmasq,
+                    !lease.hostSearch.isEmpty, DHCPAddress(lease.address) != nil
+                else { throw OperationError.invalid }
+                let draft = lease.hostDraft
+                guard Set(draft.keys).isSubset(of: Set(fields.map(\.key))) else { throw OperationError.invalid }
+                plan.edits = draft
+            }
             ready = true
         } catch { errorText = error.localizedDescription }
     }
@@ -348,6 +388,17 @@ private struct RecordEditor: View {
             ) {
                 let fresh = try await session.read(api.route("get", id: record))
                 guard !fresh.fields.isEmpty, fresh == plan.original else { throw OperationError.changed }
+                if let lease {
+                    let table = try await KeaRead.grid(lease.source.path, workspace: session)
+                    let matches = DeviceObservation.decode(table, source: .dnsmasq).filter { $0.sameLease(as: lease) }
+                    guard matches.count == 1, let match = matches.first, match.status != "Expired", !match.reserved else {
+                        throw OperationError.changed
+                    }
+                    let hosts = try await session.read(api.search, body: grid(1, lease.hostSearch))
+                    guard case .array = hosts["rows"], hosts.rows.isEmpty, hosts["total"].text == "0" else {
+                        throw OperationError.changed
+                    }
+                }
             }
             guard stamp == session.generation else { throw OperationError.profile }
             let relayOK = api.controller == "relayd/settings" && answer["status"].text == "ok"

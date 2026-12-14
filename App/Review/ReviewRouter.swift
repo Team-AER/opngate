@@ -393,7 +393,10 @@ private struct ReviewInventory: Sendable {
                 "uuid": .string(uuid), "hostname": row["hostname"], "ip_address": row["address"],
                 "hw_address": row["hwaddr"], "subnet": row["subnet_uuid"], "description": "Managed studio device",
             ]
-            if v6 { reservation["duid"] = row["duid"] }
+            if v6 {
+                reservation["duid"] = row["duid"]
+                reservation["hw_address"] = ""
+            }
             return reservation
         }
     }

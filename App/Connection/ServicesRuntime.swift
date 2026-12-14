@@ -150,7 +150,7 @@ struct ServiceStatusView: View {
                     .foregroundStyle(
                         service.running == true && service.locked == false ? Color.bwPositive : Color.secondary)
             }
-            Text(service.id).font(.caption.monospaced()).foregroundStyle(.secondary)
+            CopyValue("Service ID", value: service.id, showsLabel: false).font(.caption.monospaced()).foregroundStyle(.secondary)
             if workspace.canWrite && !service.allowedActions.isEmpty {
                 Menu("Actions", systemImage: "ellipsis.circle") {
                     ForEach(service.allowedActions) { action in

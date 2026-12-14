@@ -141,7 +141,7 @@ struct HomeView: View {
                     shortcuts
                 }
                 VStack(alignment: .leading, spacing: 12) {
-                    Text(model.device.isEmpty ? session.profile.name : model.device).font(.headline)
+                    CopyValue("Firewall", value: model.device.isEmpty ? session.profile.name : model.device, showsLabel: false).font(.headline)
                     if let last = model.lastRead {
                         LabeledContent("System updated") { Text(last, style: .time).monospacedDigit() }.font(
                             .subheadline)
@@ -368,7 +368,7 @@ struct HomeView: View {
         }.buttonStyle(.plain)
     }
     private func stat(_ label: String, _ value: String) -> some View {
-        LabeledContent(label, value: value.isEmpty ? "—" : value).font(.subheadline).monospacedDigit()
+        CopyValue(label, value: value.isEmpty ? "—" : value).font(.subheadline).monospacedDigit()
     }
 }
 extension View {

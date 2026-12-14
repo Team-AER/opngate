@@ -146,7 +146,7 @@ struct KeaRenewal: Equatable {
     func matchesTarget(_ lease: DeviceObservation) -> Bool {
         guard lease.source.family == family, subnet.isEmpty || lease.subnet == subnet else { return false }
         if !clientID.isEmpty && lease.clientID.lowercased() != clientID { return false }
-        if !mac.isEmpty && lease.mac.lowercased() != mac { return false }
+        if !mac.isEmpty && KeaReservation.identifier(lease.mac) != KeaReservation.identifier(mac) { return false }
         if !duid.isEmpty && lease.duid.lowercased() != duid { return false }
         if clientID.isEmpty && mac.isEmpty && duid.isEmpty { return false }
         if lease.kind == "IA_PD" {
@@ -180,9 +180,16 @@ enum KeaReservation {
         var fields = [
             "subnet": subnet["uuid"].text,
             "hostname": lease.hostname,
-            "hw_address": lease.mac,
         ]
-        if family == .v4 { fields["client_id"] = lease.clientID } else { fields["duid"] = lease.duid }
+        if family == .v6 && !lease.duid.isEmpty {
+            fields["duid"] = lease.duid
+        } else if !lease.mac.isEmpty {
+            fields["hw_address"] = lease.mac
+        } else if family == .v4 && !lease.clientID.isEmpty {
+            fields["client_id"] = lease.clientID
+        } else {
+            throw DHCPFailure.invalid("The lease has no usable client identifier.")
+        }
         fields[lease.kind == "IA_PD" ? "prefix" : "ip_address"] = lease.displayAddress
         return fields
     }
@@ -195,8 +202,8 @@ enum KeaReservation {
             throw DHCPFailure.invalid("Select a configured subnet.")
         }
         let identifierFields = family == .v4 ? ["hw_address", "client_id"] : ["hw_address", "duid"]
-        guard identifierFields.contains(where: { !reservation[$0].text.isEmpty }) else {
-            throw DHCPFailure.invalid("Enter a hardware address or a client identifier.")
+        guard identifierFields.filter({ !reservation[$0].text.isEmpty }).count == 1 else {
+            throw DHCPFailure.invalid("Choose exactly one client identifier.")
         }
         let address = reservation["ip_address"].text
         let prefix = reservation["prefix"].text
@@ -209,17 +216,30 @@ enum KeaReservation {
                 throw DHCPFailure.invalid("The address must be inside the selected subnet.")
             }
         }
-        if !prefix.isEmpty, DHCPAddress.bounds(prefix)?.0.bytes.count != 16 {
-            throw DHCPFailure.invalid("Enter a valid delegated IPv6 prefix.")
+        if family == .v6 {
+            guard scope["dynamic_prefix"].text.isEmpty else {
+                throw DHCPFailure.invalid("Choose a subnet without a dynamic prefix.")
+            }
+            guard !address.isEmpty || !prefix.isEmpty else {
+                throw DHCPFailure.invalid("Enter an IPv6 address or delegated prefix.")
+            }
+            if !prefix.isEmpty {
+                guard let range = DHCPAddress.bounds(prefix), range.0.bytes.count == 16,
+                    range.0.belongs(to: scope["subnet"].text), range.1.belongs(to: scope["subnet"].text)
+                else { throw DHCPFailure.invalid("Enter an IPv6 prefix inside the selected subnet.") }
+            }
         }
         for row in records where row["uuid"].text != recordID {
             let sameAddress = DHCPAddress(address).map { $0 == DHCPAddress(row["ip_address"].text) } ?? false
-            let samePrefix = !prefix.isEmpty && prefix.lowercased() == row["prefix"].text.lowercased()
+            let samePrefix =
+                DHCPAddress.bounds(prefix).map { target in
+                    DHCPAddress.bounds(row["prefix"].text).map { target.0 <= $0.1 && $0.0 <= target.1 } ?? false
+                } ?? false
             let sameClient =
-                row["subnet"].text == subnetID
+                (row["subnet"].text == subnetID || row["subnet"].text == scope["subnet"].text)
                 && identifierFields.contains { key in
                     !reservation[key].text.isEmpty
-                        && reservation[key].text.caseInsensitiveCompare(row[key].text) == .orderedSame
+                        && identifier(reservation[key].text) == identifier(row[key].text)
                 }
             if sameAddress || samePrefix || sameClient { throw DHCPFailure.duplicate }
         }

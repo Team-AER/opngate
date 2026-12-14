@@ -106,7 +106,7 @@ private struct ReportPage: View {
                     if section.rows.isEmpty { Text("No records returned").foregroundStyle(.secondary) }
                     ForEach(section.rows) { row in
                         VStack(alignment: .leading, spacing: 5) {
-                            LabeledContent(row.label, value: row.value).monospacedDigit()
+                            CopyValue(row.label, value: row.value).monospacedDigit()
                             if let detail = row.detail { Text(detail).font(.caption).foregroundStyle(.secondary) }
                         }
                     }

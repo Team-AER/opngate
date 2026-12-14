@@ -84,16 +84,16 @@ struct FirmwareView: View {
     @ViewBuilder private var statusSections: some View {
         Section("Appliance") {
             let facts = model.facts
-            LabeledContent("Installed build", value: fwOrUnavailable(facts.build))
-            LabeledContent("Edition", value: fwOrUnavailable(facts.edition))
-            LabeledContent("Architecture", value: fwOrUnavailable(facts.architecture))
-            LabeledContent("Node", value: fwOrUnavailable(facts.node))
-            if !facts.operatingSystem.isEmpty { LabeledContent("Operating system", value: facts.operatingSystem) }
-            if !facts.processor.isEmpty { LabeledContent("Processor", value: firmwarePlain(facts.processor)) }
-            LabeledContent("Mirror", value: firmwareMirror(facts.mirror))
-            if !facts.repositories.isEmpty { LabeledContent("Repositories", value: firmwarePlain(facts.repositories)) }
-            if !facts.installedOn.isEmpty { LabeledContent("Updated on", value: facts.installedOn) }
-            LabeledContent(
+            CopyValue("Installed build", value: fwOrUnavailable(facts.build))
+            CopyValue("Edition", value: fwOrUnavailable(facts.edition))
+            CopyValue("Architecture", value: fwOrUnavailable(facts.architecture))
+            CopyValue("Node", value: fwOrUnavailable(facts.node))
+            if !facts.operatingSystem.isEmpty { CopyValue("Operating system", value: facts.operatingSystem) }
+            if !facts.processor.isEmpty { CopyValue("Processor", value: firmwarePlain(facts.processor)) }
+            CopyValue("Mirror", value: firmwareMirror(facts.mirror))
+            if !facts.repositories.isEmpty { CopyValue("Repositories", value: firmwarePlain(facts.repositories)) }
+            if !facts.installedOn.isEmpty { CopyValue("Updated on", value: facts.installedOn) }
+            CopyValue(
                 "Last check", value: facts.reportsNoCachedCheck ? "No cached check" : fwOrUnavailable(facts.lastCheck))
         }
         updatesSections
